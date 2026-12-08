@@ -1,0 +1,1036 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DASHBOARD — home page styles. Sizes inside cards are Figma px; the board
+   is zoomed as a whole, so they never need converting.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Theme ──────────────────────────────────────────────────────────────── */
+.dash {
+  --plum: #7a1f3d;
+  --paper: #fbfaf6;
+  --hand: #6a3232;
+}
+.dash-dark {
+  --bg: #000000;                       /* black (Figma had black at 90%, #1a1a1a) */
+  --card: rgba(168, 165, 165, 0.1);
+  --card-border: rgba(0, 0, 0, 0.06);
+  --card-shadow: 0 5.956px 5.956px rgba(0, 0, 0, 0.25);
+  --glass-stroke: rgba(255, 255, 255, 0.06);
+  --glass-sheen: rgba(255, 255, 255, 0.1);
+  --glass-rim: rgba(255, 255, 255, 0.4);
+  --glass-rim-dim: rgba(255, 255, 255, 0.16);
+  --glass-glow: rgba(255, 255, 255, 0.045);
+  --glass-shade: rgba(0, 0, 0, 0.18);
+  --label: #a7a6a6;
+  --ink: #ffffff;
+  --value: #383838;
+  --rule: #a8a5a5;
+  --icon: #716d6d;
+}
+/* Light mode is not designed in Figma yet: the same layout on warm paper. */
+.dash-light {
+  --bg: #f3f1ec;
+  /* Frosted white glass on paper: a see-through white fill, a white 1px
+     edge, a bright rim at the top-left, a soft lift shadow and a white glow
+     inside the edges, so the cards read as panes rather than flat white. */
+  --card: rgba(255, 255, 255, 0.42);
+  --card-border: rgba(0, 0, 0, 0.06);
+  --card-shadow: 0 8px 24px rgba(60, 40, 30, 0.08), 0 1px 3px rgba(60, 40, 30, 0.06);
+  --glass-stroke: rgba(255, 255, 255, 0.7);
+  --glass-sheen: rgba(255, 255, 255, 0.95);
+  --glass-shade: rgba(0, 0, 0, 0.05);
+  --glass-rim: rgba(255, 255, 255, 1);
+  --glass-rim-dim: rgba(0, 0, 0, 0.08);
+  --glass-glow: rgba(255, 255, 255, 0.7);
+  --label: #716d6d;
+  --ink: #1a1a1a;
+  --value: #a7a6a6;
+  --rule: #cfcbc4;
+  --icon: #716d6d;
+}
+body.page-dashboard { background: #000000; transition: background-color 0.4s; }
+body.page-dashboard[data-dash-mode='light'] { background: #f3f1ec; }
+
+.dash {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  transition: background-color 0.4s, color 0.4s;
+  overflow-x: clip;
+}
+/* Resets wrapped in :where() so they carry no weight and every card class
+   below wins over them. */
+:where(.dash) *, :where(.dash) *::before, :where(.dash) *::after { box-sizing: border-box; }
+:where(.dash) img { display: block; max-width: none; }
+:where(.dash) a, :where(.dash) button { color: inherit; font: inherit; }
+/* Figma's "-8%" tracking. Set on every element rather than inherited: an em
+   value inherits as the parent's computed px, so a 7px label would get a
+   16px parent's spacing. Text styles below that Figma leaves untracked set 0. */
+:where(.dash) * { letter-spacing: -0.08em; }
+:where(.dash) button { background: none; border: 0; padding: 0; cursor: pointer; }
+:where(.dash) :focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; }
+
+/* ── Board: 1440 × 929 (Figma's 1024 less the header) ─────────────────────
+   Zoomed by --z, as large as fits the window, and grown by the window's
+   leftover space (--ex, --ey) so it fills the window exactly and the page
+   never scrolls. The cards take the extra room; see layout() in Dashboard.jsx. */
+.dash-board {
+  position: relative;
+  width: calc(1440px + 1px * var(--ex, 0));
+  height: calc(929px + 1px * var(--ey, 0));
+  margin: 0 auto;
+  zoom: var(--z, 1);
+  overflow: hidden;
+}
+.dash-half {
+  position: absolute;
+  left: calc(var(--l) * 1px);
+  top: calc(var(--t) * 1px);
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+}
+.dash-slot {
+  position: absolute;
+  left: calc(var(--l) * 1px);
+  top: calc(var(--t) * 1px);
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+}
+/* Drawn at the component's own size, then zoomed up to fill the slot. */
+.dash-slot-inner {
+  width: calc(var(--w) / var(--k) * 1px);
+  height: calc(var(--h) / var(--k) * 1px);
+  zoom: var(--k);
+}
+
+/* The name stays in the page as its heading, for screen readers and search,
+   but isn't shown. */
+.dash-wordmark {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Clock + mode switch, top of column 3. Figma scales this pair by 1.01362;
+   zoom scales the box's own left/top too, hence the division. */
+.dash-corner {
+  position: absolute;
+  left: calc(var(--corner-x, 478.72) * 1px / 1.01362);   /* stays at the right of its half */
+  top: 0;
+  width: 260px;
+  height: 123px;
+  zoom: 1.01362;
+}
+.dash-clock {
+  position: absolute;
+  right: 73px;
+  top: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--plum);
+  font-size: 19.25px;
+  line-height: normal;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.dash-clock > * { letter-spacing: 0; }
+.dash-clock-time { font-weight: 500; font-size: 27.5px; }
+
+/* ── Shared card bits ───────────────────────────────────────────────────── */
+.dash-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14.891px;
+  text-decoration: none;
+}
+/* Glass, on every card, the nav bars and the Mode switch, in both modes.
+   The fill stays exactly --card; what reads as glass is the light on its
+   edges: a 1px stroke at 6% opacity (1px on the Figma board, so divided by
+   the element's own zoom k), a bright rim where light catches the top-left
+   and bottom-right corners (::before), a soft inner glow, and a frosted blur
+   of anything that passes behind. */
+.dash-card, .dash-nav-tabs, .dash-nav-socials, .dash-mode-track {
+  background: var(--card);
+  --px: calc(1px / var(--k, 1) + 0.01px);   /* + a hair, or Chrome rounds 0.99997px down */
+  border: var(--px) solid var(--glass-stroke);
+  box-shadow:
+    var(--card-shadow),
+    inset 0 var(--px) 0 var(--glass-sheen),
+    inset 0 calc(-1 * var(--px)) 0 var(--glass-shade),
+    inset 0 0 calc(18px / var(--k, 1)) var(--glass-glow);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  transition: background-color 0.4s, border-color 0.4s, box-shadow 0.4s;
+}
+/* The rim: a gradient drawn only on the 1px edge (the mask cuts out the
+   middle), bright at the corners light hits, clear along the sides. */
+.dash-card::before, .dash-nav-tabs::after, .dash-nav-socials::after, .dash-mode-track::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--px));
+  padding: var(--px);
+  border-radius: inherit;
+  background: linear-gradient(135deg,
+    var(--glass-rim) 0%, transparent 28%, transparent 72%, var(--glass-rim-dim) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.dash-nav-tabs::after, .dash-nav-socials::after { inset: 0; z-index: 2; }
+.dash-card > img, .dash-card > span, .dash-card > a { position: absolute; }
+.dash-card > img { object-fit: cover; }
+.dash-label {
+  position: absolute;
+  font-size: 14px;
+  line-height: normal;
+  color: var(--label);
+  white-space: nowrap;
+}
+
+/* ── ID card ────────────────────────────────────────────────────────────── */
+.dash-id {
+  display: block;
+  position: relative;
+  width: 100%;              /* 315 × 408 in Figma; grows with the window */
+  height: 100%;
+  perspective: 1100px;
+  text-align: left;
+}
+.dash-id-flip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dash-id:hover .dash-id-flip { transform: rotateY(-6deg); }
+/* No outline box on the card. Keyboard focus lifts it and adds a soft glow
+   instead, so it is still clear where focus is. */
+.dash-id:focus, .dash-id:focus-visible { outline: none; }
+.dash-id-face { transition: box-shadow 0.25s; }
+.dash-id:focus-visible .dash-id-front { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35); }
+.dash-id:focus-visible:not(.is-flipped) .dash-id-flip { transform: rotateY(-6deg); }
+.dash-id.is-flipped .dash-id-flip { transform: rotateY(180deg); }
+.dash-id-face {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  border: 1px solid rgba(0, 0, 0, 0.11);
+  border-radius: 12px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  color: #000;
+  letter-spacing: 0;
+}
+.dash-id-back { transform: rotateY(180deg); }
+.dash-id-face > * { position: absolute; }
+.dash-id-box { left: 18px; width: calc(100% - 35px); border: 1px solid rgba(0, 0, 0, 0.53); border-radius: 2px; }
+.dash-id-rule { left: 18px; width: calc(100% - 34px); height: 2px; }
+.dash-id-title { left: 25px; top: 10px; font: 500 11px/normal 'Google Sans Code', ui-monospace, monospace; letter-spacing: 0; }
+.dash-id-label { left: 25px; font: 300 8px/normal 'Google Sans Code', ui-monospace, monospace; letter-spacing: 0; }
+/* Filled-in values, all handwritten in La Belle Aurore, placed as in Figma.
+   Sizes are component px; the card is zoomed by k (Figma 21.439px = 20 × k). */
+.dash-id-v {
+  font: 400 20px/normal 'La Belle Aurore', cursive;
+  letter-spacing: -0.05em;
+  color: var(--hand);
+  white-space: nowrap;
+}
+.dash-id-v.is-name  { left: 69px; top: 38px; font-size: 24px; letter-spacing: -0.746px; }
+.dash-id-v.is-based { left: 80px; top: 74px; }
+.dash-id-v.is-known { left: 80px; top: 109px; }
+/* The TLDR: wraps inside the NOTES box (box: left 18, top 161, 280 × 232) */
+.dash-id-v.is-intro {
+  left: 26px;
+  top: 184px;
+  width: calc(100% - 47px);
+  white-space: normal;
+  font-size: 21.5px;    /* the largest that keeps it to 6 lines */
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+/* The blinking cursor after the typed phrase */
+.dash-id-caret {
+  display: inline-block;
+  width: 1px;
+  height: 0.9em;
+  margin-left: 2px;
+  background: currentColor;
+  vertical-align: -0.1em;
+  animation: dash-caret 1s steps(1) infinite;
+}
+@keyframes dash-caret { 50% { opacity: 0; } }
+
+/* Back: the same paper card, with the polaroid stuck on it, slightly
+   tilted and held by a strip of tape. (Polaroid frame and shadow are in the
+   image; it is 496 x 780.) */
+.dash-id-photo {
+  left: 50%;
+  top: 50%;
+  width: 214px;
+  height: 336px;
+  object-fit: contain;
+  transform: translate(-50%, -50%) rotate(-3deg);
+}
+.dash-id-tape {
+  left: 50%;
+  top: 22px;
+  width: 78px;
+  height: 24px;
+  transform: translateX(-50%) rotate(2deg);
+  background: rgba(236, 230, 214, 0.75);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  -webkit-mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent 0) ;
+}
+
+/* ── Clickable text: on hover (or keyboard focus) the text and its
+   background swap colours, like a highlighted selection. Padding plus an
+   equal negative margin gives the highlight room without moving the text. */
+.dash-contact-action a {
+  transition: background-color 0.15s, color 0.15s;
+}
+.dash-contact-action a:hover,
+.dash-contact-action a:focus-visible {
+  background: #fff;
+  color: #094b5a;            /* the deep teal of the Contact card */
+  outline: none;
+}
+.dash-nav-tab:not(.is-active):hover,
+.dash-nav-tab:not(.is-active):focus-visible {
+  color: #d4d2d2;            /* the tab's text lights up; no highlight behind it */
+  outline: none;
+}
+
+/* ── Contact ────────────────────────────────────────────────────────────── */
+.dash-contact {
+  /* Figma "contact blue" at 86% opacity */
+  background: radial-gradient(50% 50% at 50% 50%,
+    rgba(86, 155, 171, 0.86) 0%,
+    rgba(47, 115, 130, 0.765) 36.5%,
+    rgba(28, 95, 110, 0.718) 54.8%,
+    rgba(9, 75, 90, 0.671) 73.1%);
+  background-color: #2a4f57;
+}
+.dash-contact .dash-label { font-size: 14.317px; }
+.dash-contact-rule { left: 3.62px; width: calc(100% - 15.34px); height: 0.51px; }
+.dash-contact-label { position: absolute; left: 8.74px; font-size: 12.272px; color: #a7a6a6; }
+.dash-contact-action { position: absolute; right: 8px; font-size: 14.317px; color: #fff; white-space: nowrap; }
+.dash-contact-action a, .dash-contact-action button { text-decoration: none; }
+.dash-contact-action a { padding: 1px 4px; margin: -1px -4px; border-radius: 3px; }
+.dash-contact-action button:disabled { cursor: default; }
+.dash-contact-arrow { left: calc(100% - 57.73px); top: 10.84px; width: 42.13px; height: 42.13px; }
+.dash-contact-arrow img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 62.3px;
+  height: 45.18px;
+  transform: translate(-50%, -50%) rotate(-45deg) scale(0.68);
+  transition: transform 0.3s;
+}
+.dash-contact-arrow:hover img { transform: translate(-50%, -50%) rotate(-45deg) scale(0.68) translateX(4px); }
+.dash-contact-social { top: 367.51px; width: 30px; height: 30px; overflow: hidden; }
+.dash-contact-social img { width: 100%; height: 100%; object-fit: cover; }
+.dash-contact-social:not([href]) { cursor: default; }
+
+/* ── Content reel ───────────────────────────────────────────────────────── */
+/* Both corner buttons: a filled shape with the glyph cut out of it. */
+.dash-reel-volume, .dash-reel-link {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--icon);
+  cursor: pointer;
+  transition: color 0.2s, transform 0.2s;
+}
+.dash-reel-volume { left: calc(100% - 51.49px); top: 10.51px; width: 36px; height: 36px; border-radius: 50%; }
+.dash-reel-link { left: 50%; top: calc(100% - 29px); width: 40px; height: 22px; margin-left: -20px; border-radius: 11px; }
+.dash-reel-icon { display: block; width: 100%; height: 100%; }
+.dash-reel-volume:hover, .dash-reel-link:hover,
+.dash-reel-volume:focus-visible, .dash-reel-link:focus-visible { transform: scale(1.06); outline: none; }
+.dash-reel-volume:hover, .dash-reel-volume:focus-visible { color: var(--ink); }
+/* The link is just the chain, in the text colour; grey on hover. */
+.dash-reel-link { color: var(--ink); }
+.dash-reel-link:hover, .dash-reel-link:focus-visible { color: var(--icon); }
+
+/* The phone is drawn here, not an image: a black body with a thin metal
+   edge, side buttons, and a screen with rounded corners that clips the
+   videos. The screen is a vertical strip of videos, one screen tall each,
+   moved up and down like TikTok. */
+.dash-reel-phone {
+  position: absolute;
+  left: calc(50% - 94.49px);                    /* centred */
+  top: calc(42.51px + (100% - 549px) / 2);      /* centred in the room above the rows */
+  width: 188px;
+  height: 390px;
+  border-radius: 34px;
+  background: #0d0d0d;
+  box-shadow:
+    inset 0 0 0 1.4px #4a4a4a,
+    inset 0 0 0 2.6px #161616,
+    0 10px 24px rgba(0, 0, 0, 0.28);
+}
+.dash-reel-phone::before, .dash-reel-phone::after {   /* side buttons */
+  content: '';
+  position: absolute;
+  width: 2.4px;
+  border-radius: 2px;
+  background: #3a3a3a;
+}
+.dash-reel-phone::before { left: -2px; top: 82px; height: 52px; box-shadow: 0 -24px 0 -6px #3a3a3a; }
+.dash-reel-phone::after { right: -2px; top: 100px; height: 64px; }
+.dash-reel-screen {
+  position: absolute;
+  inset: 6px;
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;                 /* Safari: keeps the rounded clip on moving video */
+  background: var(--plum);
+  cursor: grab;
+  touch-action: none;                 /* the finger swipes videos, not the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dash-reel-screen.is-dragging { cursor: grabbing; }
+.dash-reel-screen:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.dash-reel-track {
+  height: 100%;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+.dash-reel-screen.is-dragging .dash-reel-track { transition: none; }
+/* Each reel is shown as a social app shows it: a 9:16 frame across the full
+   screen width (cropped to 9:16 if the file isn't), centred, with the
+   screen above and below it filled in the site's plum. */
+.dash-reel-slide {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  background: var(--plum);
+}
+.dash-reel-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  pointer-events: none;
+  background: #000;
+}
+.dash-reel-island {
+  position: absolute;
+  left: 50%;
+  top: 13px;
+  width: 52px;
+  height: 15px;
+  margin-left: -26px;
+  border-radius: 10px;
+  background: #000;
+  pointer-events: none;
+}
+.dash-reel-dots {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.dash-reel-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  transition: height 0.3s, background-color 0.3s;
+}
+.dash-reel-dots i.is-on { height: 12px; border-radius: 2px; background: #fff; }
+.dash-reel-paused {                     /* play triangle while paused */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.dash-reel-paused::after {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 13px;
+  border-style: solid;
+  border-width: 9px 0 9px 14px;
+  border-color: transparent transparent transparent #fff;
+}
+/* Drawn as a 1px line, not the 0.5px Figma SVG: zoomed down with the
+   board, that came out thinner than a screen pixel and vanished. */
+.dash-reel-rule { left: 25.51px; width: calc(100% - 52px); height: var(--px); background: var(--rule); opacity: 0.6; }
+.dash-reel-key { position: absolute; font-size: 12px; color: var(--label); }
+.dash-reel-value {
+  position: absolute;
+  right: 26px;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+  animation: dash-reel-swap 0.4s ease both;
+}
+@keyframes dash-reel-swap { from { opacity: 0; transform: translateY(4px); } }
+
+/* ── Mode switch ────────────────────────────────────────────────────────── */
+.dash-mode { position: absolute; right: 0; top: 0; width: 53px; height: 123px; }
+.dash-mode-label { position: absolute; left: 12px; top: -2px; font-size: 11.889px; color: var(--label); }
+.dash-mode-track {
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: 53px;
+  height: 107px;
+  border-radius: 46.235px;
+  touch-action: none;
+}
+.dash-mode-handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 53px;
+  height: 53px;
+  transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.dash-mode-track.is-dark .dash-mode-handle { transform: translateY(54px); }
+.dash-mode-orb {
+  position: absolute;
+  left: 5.03px;
+  top: 4.62px;
+  width: 42.93px;
+  height: 42.93px;
+  border-radius: 50%;
+  overflow: hidden;
+  transition: opacity 0.35s;
+}
+.dash-mode-orb img { position: absolute; }
+.dash-mode-moon { opacity: 0; }
+.dash-mode-track.is-dark .dash-mode-moon { opacity: 1; }
+.dash-mode-track.is-dark .dash-mode-sun { opacity: 0; }
+
+/* ── Currently at ───────────────────────────────────────────────────────── */
+.dash-currently { color: inherit; }
+.dash-currently:has(.dash-currently-hit:hover) { background: rgba(168, 165, 165, 0.16); }
+.dash-currently .dash-currently-hit { inset: 0; border-radius: inherit; z-index: 1; }
+.dash-currently-slide {
+  position: absolute;
+  inset: 0;   /* inside the centred Figma-size stage */
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.dash-currently-slide.is-on { opacity: 1; }
+.dash-currently-slide img { position: absolute; }
+.dash-currently-role {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 145.51px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.dash-dark .is-light-only, .dash-light .is-dark-only { display: none; }
+
+/* ── Clients folder ─────────────────────────────────────────────────────── */
+.dash-clients { border-radius: 12.4px; }
+.dash-folder-back {
+  left: 10.83px;
+  top: 34.98px;
+  width: 265.69px;
+  height: 127.43px;
+  background: var(--plum);
+  border-radius: 3.33px;
+}
+.dash-folder-tab { left: 12.3px; top: 10.83px; width: 101.09px; height: 28.32px; }
+.dash-folder-window {
+  position: absolute;
+  left: 10.83px;
+  top: 34.98px;
+  width: 265.69px;
+  height: 127.43px;
+  overflow: hidden;
+  border-radius: 3.33px;
+}
+.dash-client-reel {
+  position: absolute;
+  left: 0;
+  top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 111.6px;
+  padding: 1.67px 0 1.67px 37.5px;
+  animation: dash-clients 22s linear infinite;
+}
+@keyframes dash-clients { to { transform: translateX(-1443.36px); } }
+.dash-clients:hover .dash-client-reel { animation-play-state: paused; }
+.dash-client { position: relative; flex: none; overflow: hidden; }
+.dash-client img { position: absolute; }
+.dash-clients-title {
+  left: 24.58px;
+  top: 7.92px;
+  font-size: 26.652px;
+  color: #fbfaf6;
+}
+
+/* ── Mood board ─────────────────────────────────────────────────────────── */
+.dash-mood-script {
+  left: 8.51px;
+  top: 89.51px;
+  font: 400 96px/0.8 'Kapakana', cursive;
+  letter-spacing: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ── World view ─────────────────────────────────────────────────────────── */
+.dash-world { border-radius: 15.614px; }
+.dash-world-stage, .dash-currently-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--sw);
+  height: var(--sh);
+  transform: translate(-50%, -50%);   /* the Figma contents, centred as the card grows */
+}
+.dash-world-stage > * { position: absolute; }
+.dash-world-globe {
+  /* The sphere lands exactly on Figma's circle (left 36.19, top 30.94,
+     130 × 132, centre 101.2, 97): cobe draws the sphere at 0.8 × scale
+     (0.95) of the canvas, so a 172.4px canvas gives a 131px sphere, and
+     the rest of the canvas is room for its glow. cobe wraps the canvas in
+     a div of its own, so it isn't a direct child of the stage: hence its
+     own position: absolute. */
+  position: absolute;
+  left: 15px;
+  top: 10.8px;
+  width: 172.4px;
+  height: 172.4px;
+}
+/* The photos pinned on the globe: a layer the same size as the globe's
+   canvas, each photo at its centre and pushed out onto the sphere by its
+   matrix3d (set every frame in WorldView.jsx). No perspective, so they
+   match the globe, which is drawn straight on; the back of the sphere
+   hides them. */
+.dash-world-sphere {               /* the same box as the globe's canvas */
+  left: 15px;
+  top: 10.8px;
+  width: 172.4px;
+  height: 172.4px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.dash-world-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 15px;
+  border-radius: 1px;
+  overflow: hidden;
+  background: var(--plum);              /* until the place has a photo */
+  box-shadow: 0 0 0 0.75px #fff, 0 1px 2px rgba(0, 0, 0, 0.3);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.dash-world-pin.is-on { box-shadow: 0 0 0 1.25px var(--plum), 0 1px 3px rgba(0, 0, 0, 0.35); }
+.dash-world-pin img { width: 100%; height: 100%; object-fit: cover; }
+.dash-world-place {                    /* the place at the front, under the globe */
+  left: 26.2px;                        /* centred under the globe */
+  width: 150px;
+  top: 172px;
+  text-align: center;
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: var(--label);
+  animation: dash-reel-swap 0.5s ease both;
+}
+.dash-world-photo {
+  left: 266.83px;
+  top: 45.59px;
+  width: 117.62px;
+  height: 117.62px;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 2.78px;
+}
+.dash-world-shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.dash-world-shot.is-on { opacity: 1; }
+.dash-world-shot img { width: 100%; height: 100%; object-fit: cover; }
+.dash-world-shot-name {                /* no photo yet: the place's name, handwritten */
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  text-align: center;
+  font: 400 18px/1.1 'La Belle Aurore', cursive;
+  letter-spacing: 0;
+  color: var(--hand);
+}
+
+/* ── Currently discovering ──────────────────────────────────────────────── */
+.dash-discovering { position: relative; width: 100%; height: 100%; }
+.dash-discovering-label { position: absolute; left: 0; top: 0; font-size: 14px; line-height: normal; color: var(--label); }
+.dash-discovering-card {
+  position: absolute;
+  left: 0;
+  top: 26px;
+  width: 100%;
+  height: calc(100% - 26px);   /* the rest of the column, under the label */
+  border-radius: 54px;
+  overflow: hidden;
+}
+/* Apps: app icons with names under them, in a row across the top. */
+.dash-discover-apps {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: 20px;
+  justify-items: center;
+}
+.dash-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 70px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.dash-app-icon {
+  position: relative;
+  display: block;
+  width: 66px;
+  height: 66px;
+  border-radius: 15px;              /* iOS: about 23% of the icon */
+  overflow: hidden;
+  background: #0b0b0b;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+.dash-app-icon img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
+.dash-app-icon.is-fill img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+a.dash-app:hover .dash-app-icon, a.dash-app:focus-visible .dash-app-icon { transform: scale(1.06); }
+.dash-app-name {
+  max-width: 84px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: var(--ink);                /* white on the dark card, dark on the light one */
+}
+
+/* Ideas: thought clouds floating in the space under the apps, each a
+   soft pill with two small puffs trailing off it. An idea that leads
+   somewhere gets a little diagram: dashed lines flowing down from the
+   cloud to small outlined nodes. The whole thing bobs gently. */
+.dash-discover-ideas {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 140px;
+  bottom: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+.dash-idea-map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: dash-idea-float 6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -1.7s);
+}
+.dash-idea {
+  position: relative;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18), 0 6px 18px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.dash-idea::before, .dash-idea::after {   /* the thought-bubble puffs */
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: inherit;
+}
+.dash-idea::before { width: 12px; height: 12px; left: 14px; bottom: -12px; }
+.dash-idea::after  { width: 7px;  height: 7px;  left: 4px;  bottom: -20px; }
+.dash-light .dash-idea { background: rgba(255, 255, 255, 0.75); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(60, 40, 30, 0.1); }
+.dash-idea-lines {
+  display: block;
+  width: 100%;
+  height: 46px;
+  overflow: visible;
+}
+.dash-idea-lines path {
+  fill: none;
+  stroke: var(--label);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+  animation: dash-idea-flow 1.2s linear infinite;   /* the dashes run down, toward the ends */
+}
+@keyframes dash-idea-flow { to { stroke-dashoffset: -7; } }
+.dash-idea-ends { display: flex; width: 100%; }
+.dash-idea-end {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+.dash-idea-end > span {               /* the node: an outlined pill */
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--label);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+/* A photo in the space under the apps (what's being read, etc.): the
+   picture, slightly tilted like a print laid on the card, with a caption. */
+.dash-discover-photo {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 132px;
+  bottom: 18px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.dash-discover-photo img {
+  display: block;
+  height: calc(100% - 40px);
+  max-width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 6px;
+  transform: rotate(-2deg);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.dash-discover-photo figcaption {
+  max-width: 100%;
+  font-size: 11.5px;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--label);
+}
+@keyframes dash-idea-float { 50% { transform: translateY(-6px); } }
+
+/* ── Bottom nav ─────────────────────────────────────────────────────────── */
+.dash-nav {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 589px;
+  height: 57px;
+  /* 80% of the Figma size, shrunk toward its bottom middle so it keeps its
+     distance from the bottom edge. */
+  transform: scale(0.8);
+  transform-origin: 50% 100%;
+}
+.dash-nav-tabs, .dash-nav-socials {
+  position: absolute;
+  top: 0;
+  height: 57px;
+  overflow: hidden;
+}
+.dash-nav-tabs { left: 0; width: 452px; border-radius: 55.02px; }
+.dash-nav-socials { left: 478px; width: 111px; border-radius: 57px; }
+.dash-nav-socials a { position: absolute; }
+.dash-nav-socials img { width: 100%; height: 100%; object-fit: cover; }
+.dash-nav-pill {
+  position: absolute;
+  /* Glides to the new tab with a slight overshoot, like an iOS segmented
+     control; the width changes with it. */
+  transition: left 0.5s cubic-bezier(0.34, 1.3, 0.5, 1), width 0.5s cubic-bezier(0.34, 1.3, 0.5, 1), opacity 0.2s;
+  left: 116px;
+  top: 5.21px;
+  width: 188px;
+  height: 45px;
+  background: #a7a6a6;
+  border: 0.619px solid var(--card-border);
+  border-radius: 43.356px;
+}
+.dash-nav-row {
+  position: absolute;
+  left: 27.6px;
+  top: 0;
+  width: 395px;
+  height: 57px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1px;
+}
+.dash-nav-person { display: block; width: 36px; height: 34px; flex: none; border-radius: 999px; }
+.dash-nav-person img { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s; }
+/* On About the pill sits under the icon: white, as the active tab's text. */
+.dash-nav-person[aria-current='page'] img { filter: brightness(0) invert(1); }
+.dash-nav-tab {
+  position: relative;
+  font-size: 20px;
+  line-height: normal;
+  color: #716d6d;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.dash-nav-tab.is-active { color: #fff; }
+
+/* ── The nav's place: one bar for the Dashboard and Projects, kept in App
+   so it stays put while the pages slide underneath. Fixed at the bottom
+   middle, zoomed like the Dashboard board (--nz, set in App.jsx), 40 board
+   px up from the bottom; on tall screens, as wide as fits, 16px up. */
+.app-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;                /* centred without left: 50%, which zoom would scale */
+  bottom: calc(var(--nb, 40px) / var(--nz, 1));
+  width: 589px;
+  height: 57px;
+  min-height: 0;
+  zoom: var(--nz, 1);
+  z-index: 80;
+  background: none;
+  pointer-events: none;
+}
+.app-nav .dash-nav { pointer-events: auto; }
+
+/* ── Tall screens (phones, tablets upright) ─────────────────────────────────
+   Like xiangyidesign.com: the board's two halves stack, each filling the
+   screen width, so cards keep their side-by-side arrangement within a half
+   instead of collapsing into one column. The nav floats at the bottom.
+   zoom also scales an element's own width, so --z is applied to the Figma px. */
+@media (max-aspect-ratio: 1/1) {
+  .dash-board {
+    zoom: 1;
+    overflow: visible;
+    width: auto;
+    height: auto;
+    padding: 8px 8px calc(57px * var(--nav-z) + 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    --nav-z: min(1, calc((var(--vw) - 16) / 589));
+  }
+  .dash-half {
+    position: relative;
+    left: auto;
+    top: auto;
+    flex: none;
+    zoom: calc((var(--vw) - 16) / var(--w));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-client-reel { animation: none; }
+  .dash-id-flip, .dash-mode-handle { transition: none; }
+  .dash-id-caret { animation: none; }
+  .dash-reel-track, .dash-reel-value { transition: none; animation: none; }
+  .dash-currently-slide { transition: none; }
+  .dash-idea-map, .dash-idea-lines path { animation: none; }
+  .dash-world-shot { transition: none; }
+}
+
+/* ── Mini nav: the bottom bar on a case study (MiniNav.jsx) ──────────────── */
+.app-nav--mini {
+  bottom: 24px;
+  width: max-content;
+  height: auto;
+  zoom: 1;
+}
+.mini-nav {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+  animation: mini-in 0.5s cubic-bezier(0.34, 1.3, 0.5, 1) both;
+}
+/* The full bar drawing in to the two pills. */
+@keyframes mini-in { from { opacity: 0; transform: scaleX(1.8) scaleY(1.2); } }
+.mini-pill {
+  height: 44px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--glass-stroke);
+  box-shadow: inset 0 1px 0 var(--glass-sheen), inset 0 -1px 0 var(--glass-shade), 0 8px 24px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+}
+.dash-dark .mini-pill { background: rgba(60, 58, 58, 0.55); }
+.dash-light .mini-pill { background: rgba(255, 255, 255, 0.6); }
+
+/* Light / dark: a knob that slides, sun on the left, moon on the right. */
+.mini-mode { position: relative; width: 76px; padding: 0; cursor: pointer; }
+.mini-mode-knob {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+.mini-mode.is-dark .mini-mode-knob { transform: translateX(32px); }
+.mini-mode-knob img { position: absolute; max-width: none; }
+
+.mini-links { display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+.mini-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--label);
+  transition: color 0.2s, background-color 0.2s;
+}
+.mini-icon:hover, .mini-icon:focus-visible { color: var(--ink); background: rgba(168, 165, 165, 0.15); }
+.mini-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mini-person img { width: 24px; height: 24px; object-fit: cover; opacity: 0.8; transition: opacity 0.2s; }
+.mini-person:hover img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .mini-nav { animation: none; } }

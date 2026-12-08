@@ -1,5 +1,6 @@
 
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import * as THREE from "three";
 import gsap from "gsap";
 
@@ -47,7 +48,15 @@ let resumeAt = null;
    front is clicked. The first click on any other card brings it forward —
    that is what the ring is for — and only the second, on the card the
    "View" tag is offering, opens it. */
-export default function Carousel({ onOpen, onReady }) {
+/* `dark`: drawn for a black page (white type) instead of the light one.
+   Read once, at mount; remount (a new key) to switch. Where the ring starts
+   down the screen comes from the --ring-top CSS variable (0 by default), so
+   a page header can sit above it. */
+/* `listTarget`: an element to put the project list in (a horizontal row in
+   the Projects page's header) instead of the column at the right. It has to
+   exist when the ring mounts. */
+export default function Carousel({ onOpen, onReady, dark = false, listTarget = null }) {
+  const darkRef = useRef(dark);
   /* The click handler lives inside an effect that runs once, so a direct
      reference would freeze render zero's prop. Re-pointed every render. */
   const onOpenRef = useRef(null);
@@ -80,6 +89,7 @@ export default function Carousel({ onOpen, onReady }) {
     let disposed = false;
 
     const params = defaultParams();
+    if (darkRef.current) params.textColor = "#ffffff";
     // progress: the seed is born at screen centre
     // launch:   the seed travels out to its place on the ring
     // spread:   the rest peel off it and the ring draws
@@ -157,7 +167,7 @@ export default function Carousel({ onOpen, onReady }) {
       uTag: { value: new THREE.Vector4() },
       uTagP: { value: new THREE.Vector4() },
       uTagQ: { value: new THREE.Vector4() },
-      uPage: { value: new THREE.Color("#fafafa") },
+      uPage: { value: new THREE.Color(darkRef.current ? "#000000" : "#fafafa") },
     };
 
     const mesh = new THREE.Mesh(
@@ -333,6 +343,9 @@ export default function Carousel({ onOpen, onReady }) {
 
     resize();
     window.addEventListener("resize", onResize);
+    /* The container also changes size when a header above it does. */
+    const sizeWatch = new ResizeObserver(() => onResize());
+    sizeWatch.observe(container);
 
     /* ------------------------------------------------------- spin & input */
     const ringCentre = { x: 0, y: 0 };
@@ -1637,6 +1650,7 @@ export default function Carousel({ onOpen, onReady }) {
     return () => {
       if (interactive && shown >= 0) resumeAt = shown;
       disposed = true;
+      sizeWatch.disconnect();
       clearTimeout(holdTimer);
       clearTimeout(fontFallback);
       renderer.setAnimationLoop(null);
@@ -1681,7 +1695,7 @@ export default function Carousel({ onOpen, onReady }) {
       {/* touch-none, or the browser claims the gesture for panning and the
           pointermove stream dies mid-drag. Nothing here scrolls — the swipe
           is the carousel. */}
-      <div ref={containerRef} className="fixed inset-0 touch-none" />
+      <div ref={containerRef} className="wc-stage fixed inset-x-0 bottom-0 touch-none" />
 
       {/* The ul itself stays pointer-events-none — the canvas underneath handles
           the wheel and the drag, and gaps between items have no business
@@ -1689,30 +1703,37 @@ export default function Carousel({ onOpen, onReady }) {
           back in individually so only the names themselves are clickable.
           top and font-size come from styleMeta, not a class, so both take the
           narrow bump with every other label. */}
+      {(() => {
+        const list = (
       <ul
-        ref={listRef}
-        aria-label="Projects"
-        style={{
-          fontFamily: '"DM Sans", ui-sans-serif, system-ui, sans-serif',
-        }}
-        className="list-none pointer-events-none fixed right-[12vw] z-10 flex flex-col items-start text-right leading-[1.4] tracking-[0.01em] text-[#0a0a0a] opacity-0 max-sm:hidden"
-      >
-        {PROJECTS.map((p, i) => (
-          <li
-            key={p.file}
-            ref={(el) => {
-              itemsRef.current[i] = el;
+            ref={listRef}
+            aria-label="Projects"
+            style={{
+              fontFamily: '"DM Sans", ui-sans-serif, system-ui, sans-serif',
             }}
-            data-index={i}
-            className="pointer-events-auto cursor-pointer"
-            // No transition, deliberately: the colour turns over the moment
-            // the ring passes the halfway point between two slots.
-            style={{ opacity: 0.2 }}
+            className={listTarget
+              ? "wc-list-inline list-none pointer-events-none flex flex-row flex-wrap items-center opacity-0"
+              : "list-none pointer-events-none fixed right-[12vw] z-10 flex flex-col items-start text-right leading-[1.4] tracking-[0.01em] text-[var(--ring-ink,#0a0a0a)] opacity-0 max-sm:hidden"}
           >
-            {p.name}
-          </li>
-        ))}
-      </ul>
+            {PROJECTS.map((p, i) => (
+              <li
+                key={p.file}
+                ref={(el) => {
+                  itemsRef.current[i] = el;
+                }}
+                data-index={i}
+                className="pointer-events-auto cursor-pointer"
+                // No transition, deliberately: the colour turns over the moment
+                // the ring passes the halfway point between two slots.
+                style={{ opacity: 0.2 }}
+              >
+                {p.name}
+              </li>
+            ))}
+          </ul>
+        );
+        return listTarget ? createPortal(list, listTarget) : list;
+      })()}
 
       {/* Three rows per side, identical in structure and all carrying both
           words: two inside the filtered wrapper that melt into each other, and
@@ -1744,7 +1765,7 @@ export default function Carousel({ onOpen, onReady }) {
               metaRef.current[side].box = el;
             }}
             aria-hidden="true"
-            className="pointer-events-none fixed top-1/2 z-10 -translate-y-1/2 tracking-[-0.01em] text-[#0a0a0a]"
+            className="pointer-events-none wc-mid fixed z-10 -translate-y-1/2 tracking-[-0.01em] text-[var(--ring-ink,#0a0a0a)]"
           >
             <span
               ref={(el) => {
@@ -1785,7 +1806,7 @@ export default function Carousel({ onOpen, onReady }) {
       <div
         ref={loaderRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-1/2 z-10 -translate-x-1/2 tracking-[-0.01em] text-[#0a0a0a]"
+        className="pointer-events-none fixed left-1/2 z-10 -translate-x-1/2 tracking-[-0.01em] text-[var(--ring-ink,#0a0a0a)]"
       />
 
       <div ref={liveRef} aria-live="polite" className="sr-only" />

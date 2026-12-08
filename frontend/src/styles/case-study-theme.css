@@ -1,0 +1,268 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CASE STUDY THEME — puts the case studies in the dashboard pages' style:
+   the night / light ground and ink (dashboard.css's .dash-dark / .dash-light
+   tokens), Inter, plum headings, glass panels, the shared bottom nav.
+
+   case-study.css colours everything through its palette variables, so
+   most of the restyle is re-pointing those at the dashboard's tokens.
+   Layout and content are unchanged.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.site-wrapper.cs-theme {
+  --plum: #7a1f3d;
+  --nav-h: 0px;   /* no bar on top any more: the section nav pins to the very top */
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color 0.4s, color 0.4s;
+}
+.cs-theme.dash-dark { --plum: #a8355b; }   /* lifted to hold on black, as .proj-title */
+
+/* .cs-page declares its own accents, so these sit on it to win. */
+.cs-theme .cs-page {
+  --ivory: var(--bg);
+  --ivory-deep: var(--bg);   /* one ground, as the dashboard: the cards carry the structure */
+  --white: var(--bg);
+  --walnut: var(--ink);
+  --walnut-soft: var(--label);
+  --walnut-faint: color-mix(in srgb, var(--ink) 50%, transparent);
+  --border-alpha: color-mix(in srgb, var(--ink) 12%, transparent);
+  --glass-bg: color-mix(in srgb, var(--bg) 72%, transparent);
+
+  --cs-plum: var(--plum);
+  --cs-plum-tint: var(--card);
+  --cs-mauve: var(--card);
+  --cs-mauve-ground: var(--bg);
+
+  --cs-sans: 'Inter', sans-serif;
+  --cs-script: 'Inter', sans-serif;
+  --cs-figure: 'Inter', sans-serif;
+
+  background: var(--bg);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  /* clear of the bottom nav */
+  padding-bottom: 120px;
+}
+
+/* The display face for the big plum titles, shared with Projects and About
+   (projects.css); --display-font is set in shared.css. Worldstar's licence is personal use only: if this site is
+   used to get paid work, buy the commercial licence from Blankids Studio. */
+
+/* Headings take the dashboard's tight tracking. */
+.cs-theme :is(h1, h2, h3, .cs-section-title, .cs-numeral, .cs-card-index, .cs-link-index, .cs-phase-numeral, .cs-outro-title) {
+  letter-spacing: -0.06em;
+}
+
+/* ── Movement titles: "The overview (01)", plum, as "Selected work (s)" ── */
+.cs-movement-title {
+  margin: 0 0 clamp(2rem, 4vw, 3.5rem);
+  font-family: var(--display-font);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 7.2vw, 6.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em !important;   /* a heavy serif needs its spacing back */
+  color: var(--plum);
+}
+.cs-movement-num {
+  margin-left: 0.25em;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.32em;
+  letter-spacing: -0.04em;
+  vertical-align: 0.9em;
+  color: var(--label);
+}
+
+/* Numerals were the script; now quiet plum Inter. */
+.cs-theme .cs-numeral,
+.cs-theme .cs-card-index,
+.cs-theme .cs-link-index,
+.cs-theme .cs-phase-numeral { color: var(--plum); font-weight: 400; }
+.cs-theme .cs-outro-title { color: var(--plum); font-weight: 400; }
+
+/* ── Panels → the dashboard's glass card ─────────────────────────────────── */
+.cs-theme :is(.cs-steps-panel, .cs-themes-panel, .cs-detail, .cs-movement--deep .cs-detail) {
+  background: var(--card);
+  border: 1px solid var(--glass-stroke);
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 var(--glass-sheen), inset 0 -1px 0 var(--glass-shade);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.cs-theme .cs-detail-art,
+.cs-theme .cs-phase-artifact img { border-radius: 16px; }
+.cs-theme .cs-movement--plum,
+.cs-theme .cs-movement--mauve { background: var(--bg); }
+
+/* Tinted notes keep their hue, mixed into the ground instead of ivory. */
+.cs-theme .cs-disclosure.cs-disclosure--starred {
+  background: color-mix(in srgb, var(--gold) 9%, var(--bg));
+  border-radius: 20px;
+}
+
+/* The phone frame stays a phone: dark in both modes. */
+.cs-theme .cs-device { background: #111; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 18px 40px -24px rgba(0, 0, 0, 0.6); }
+
+/* A one-colour logo wordmark (Known's) turns white at night. */
+.cs-theme.dash-dark .cs-brand--logo img { filter: brightness(0) invert(1); }
+
+/* The masthead no longer clears a top bar. */
+.cs-theme .cs-hero { padding-top: clamp(4rem, 9vh, 7rem); }
+
+/* Back to Selected work: a flat pill, as the Projects page's chips. */
+.cs-theme .cs-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 70px;
+  background: rgba(168, 165, 165, 0.1);
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.04em;
+}
+.cs-theme .cs-back-link:hover { color: var(--plum); opacity: 1; }
+
+/* A dark brand wordmark (BlueCore's navy) lifted toward white at night,
+   so it keeps its hue but reads on black. */
+.cs-theme.dash-dark .cs-brand:not(.cs-brand--logo) { color: color-mix(in srgb, var(--brand, #fff) 30%, #fff) !important; }
+
+/* The serif italics (figures, leads, the journey's phase names) go to
+   upright Inter with the rest of the page. */
+.cs-theme :is(.cs-stat-figure, .cs-steps-sub, .cs-phase-lead, .cs-detail-note, .jm-phase-name),
+.cs-theme svg text {
+  font-family: 'Inter', sans-serif;
+  font-style: normal;
+}
+.cs-theme .cs-stat-figure { color: var(--plum); letter-spacing: -0.08em; }
+
+/* ── Full width below 1100px (the 720px column takes over above) ────────────
+   The old 1216px column is gone: content runs to the same 24px side margins
+   as the Projects page. Text is not zoomed with the window, as on
+   xiangyidesign.com: it stays the same size on any screen. */
+.cs-theme :is(.shell, .page-content-shell) {
+  max-width: none;
+  padding-inline: clamp(16px, 1.667vw, 24px);
+}
+.cs-theme .cs-secnav .page-content-shell { padding-inline: clamp(16px, 1.667vw, 24px); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   XIANGYI LAYOUT (desktop) — after xiangyidesign.com's case studies:
+   the story runs in one centred 720px column, the sections are listed down
+   the left edge (the current one larger), and the bottom nav collapses to
+   the mini bar (MiniNav.jsx). Narrower than 1100px there is no room beside
+   the column, so the full-width page and the bar of section tabs on top
+   stay as they were.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1100px) {
+  .cs-theme .cs-page :is(.shell, .page-content-shell) {
+    max-width: calc(720px + 48px);
+    padding-inline: 24px;
+  }
+
+  .cs-theme .cs-secnav {
+    position: fixed;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 230px;
+    border: 0;
+    z-index: 40;
+  }
+  .cs-theme .cs-secnav::before { display: none; }
+  .cs-theme .cs-secnav .page-content-shell.cs-secnav-inner {
+    max-width: none;
+    padding: 0;
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    overflow: visible;
+  }
+  .cs-theme .cs-secnav-link {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+    text-transform: none;
+    color: var(--label);
+    opacity: 0.7;
+    box-shadow: none;
+    transition: font-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.3s, opacity 0.3s;
+  }
+  .cs-theme .cs-secnav-link:hover { color: var(--ink); opacity: 1; }
+  .cs-theme .cs-secnav-link.is-current {
+    font-size: 24px;
+    color: var(--ink);
+    opacity: 1;
+    box-shadow: none;
+  }
+}
+
+/* The hero graphic sits in the right-hand gutter beside the column, not
+   over the facts table. */
+@media (min-width: 1100px) {
+  .cs-theme .cs-hero > .absolute > .page-content-shell { max-width: none; padding-inline: 24px; }
+  .cs-theme .cs-hero-motif:not(.cs-hero-motif--live) { max-width: calc((100vw - 768px) / 2 - 16px); }
+  .cs-theme .cs-hero-motif:not(.cs-hero-motif--live) :is(img, video) { max-width: 100%; height: auto; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SCALE — xiangyidesign.com's case study sizes: 36px page title, 22px
+   section heads, 14px body at 1.6, and tighter gaps between blocks. Applies
+   at every width (the clamps' small ends were already near these).
+   ═══════════════════════════════════════════════════════════════════════════ */
+.cs-theme .cs-page {
+  --cs-gap-sm: 14px;
+  --cs-gap-md: 28px;
+  --cs-gap-lg: 64px;
+
+  --cs-display: clamp(2rem, 3.4vw, 2.75rem);   /* the project's name: 44px at most */
+  --cs-t-marquee: 32px;
+  --cs-t-numeral: 18px;
+  --cs-t-h1: 19px;
+  --cs-t-h2: 16px;
+  --cs-t-h3: 14px;
+  --cs-t-body: 14px;
+  --cs-t-meta: 12.5px;
+  --cs-t-micro: 11px;
+  --cs-numeral: 18px;
+  --cs-rail: 120px;   /* numeral and "+ (label)" side by side above the text, wide enough not to wrap */
+  --cs-rail-gap: 20px;
+}
+.cs-theme .cs-page :is(p, li, dd) { line-height: 1.6; }
+
+/* The name, and the logo standing in for it (Known). */
+.cs-theme .cs-brand:not(.cs-brand--logo) { font-size: var(--cs-display) !important; line-height: 1; }
+.cs-theme .cs-brand--logo img { height: clamp(2.4rem, 4.4vw, 3.5rem); }
+.cs-theme .cs-hero { min-height: 0; padding-top: 96px; padding-bottom: 40px; }
+
+/* Movement titles: Worldstar, but at heading size, not a poster. */
+.cs-theme .cs-movement-title { font-size: 36px; margin-bottom: 24px; }
+.cs-theme .cs-movement { padding-top: 56px !important; }
+.cs-theme .cs-outro-title { font-size: 22px; }
+.cs-theme .cs-stat-figure { font-size: 1.7em; }
+.cs-theme .cs-figure--phone { max-width: min(100%, 190px); }
+.cs-theme .cs-device { max-width: 240px; }
+
+/* ── Media sizes, one rule for all three case studies ──────────────────────
+   Wide pictures (photo rows, landscape shots, the photo strip) take the
+   whole 720px column; tall ones (a menu, reels, a phone) stay in the text
+   column beside the numbers and are capped at about 400px tall, so no
+   single picture is taller than the screen's middle. */
+@media (min-width: 900px) {
+  .cs-theme .cs-content > .cs-slots-wrap:not(.cs-bleed):not(:has(.cs-slots--narrow)) {
+    margin-left: calc(-1 * (var(--cs-rail) + var(--cs-rail-gap)));
+  }
+}
+.cs-theme .cs-slots--narrow { max-width: 300px; }
+.cs-theme .cs-slot-photo-frame { border-radius: 14px; }
+.cs-theme .cs-reels { max-width: 560px; }
+.cs-theme .cs-reel-frame { max-height: 400px; }
+
+/* The draggable photo strip stays inside the column instead of running off
+   past it into the right-hand gutter. */
+@media (min-width: 1100px) {
+  .cs-theme .cs-strip-block { overflow: hidden; border-radius: 14px; }
+  .cs-theme .cs-strip { margin-right: 0; }
+}

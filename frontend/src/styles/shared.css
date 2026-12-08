@@ -36,6 +36,17 @@
 /* Coneria Script Slanted — licensed (commercial), used for the Home hero
    name. Used under a purchased license, not the free-for-personal-use
    tier this file is otherwise distributed under. */
+/* Worldstar (Blankids Studio): a bold distressed serif, for the big plum
+   page and section titles only (--display-font). Licensed for personal use; see the note in case-study-theme.css. */
+@font-face {
+  font-family: 'Worldstar';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Worldstar.ttf') format('truetype');
+}
+:root { --display-font: 'Worldstar', 'Inter', serif; }
+
 @font-face {
   font-family: 'Coneria Script Slanted';
   font-style: normal;

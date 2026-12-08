@@ -53,7 +53,7 @@ const FONT = "'DM Sans', sans-serif"
    resolves locally and 404s once live) and 600 permissions where every other
    asset is 644. The third is size — the originals ran to 6.4MB for a frame
    that renders at 300px, so all are capped at 1400px. */
-const ENTRIES = [
+export const ENTRIES = [
   ,
   {
     org: 'Emporium Thai Market',

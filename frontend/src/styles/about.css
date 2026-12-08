@@ -1,0 +1,119 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ABOUT — /about styles, on top of projects.css (header, grid, cards) and
+   dashboard.css (theme, glass). Figma px on the 1440-wide page.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.about-known { margin: 0; padding: 0; list-style: none; }
+.about .proj-chip { cursor: default; }
+.about .proj-chip:hover { color: inherit; }
+
+.about-label {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: normal;
+  color: var(--label);
+}
+
+/* Polaroid · story · facts */
+.about-row-top { height: auto; }   /* as tall as the story: the cards fit the text */
+.about-row-top > .dash-card { height: auto; }   /* stretch to the row, not 100% of an auto height */
+.about-photo { flex: 0 0 334px; margin: 0; display: grid; place-items: center; }
+.about-photo img { width: 190px; height: auto; transform: rotate(-3deg); filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3)); }
+.about-story { flex: 1 1 auto; padding: 22px 28px; }
+.about-story p {
+  margin: 0 0 12px;
+  font-size: 17.5px;
+  line-height: 1.45;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.about-story p:last-child { margin-bottom: 0; }
+.about-story a { color: var(--plum); text-decoration: none; border-bottom: 1px solid currentColor; }
+.dash-dark .about-story a { color: #c4577a; }
+.about-skills { flex: 0 0 334px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+.about-skills .about-label { margin-bottom: -4px; }
+.about-skill-group h3 { margin: 0 0 8px; font-size: 16px; font-weight: 400; line-height: 1.2; color: var(--ink); }
+.about-skill-group ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.about-skill-group li {
+  padding: 3px 10px;
+  border-radius: 70px;
+  border: 1px solid var(--glass-stroke);
+  background: var(--card);
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--label);
+}
+
+/* Where I've been: a timeline, newest on the left. No cards: each stop is
+   its logo above the line, a dot on it, and the dates and role below. */
+.about-places-label { margin: 0 0 -12px; }   /* sits close to the cards, the timeline close under it */
+/* Fits one screen on desktop, down to 16:9 windows: no room kept below
+   for scrolling, only for the nav. */
+@media (min-width: 900px) { .about .proj-page { padding-bottom: 0; } }
+.about-timeline {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-rows: 66px 32px auto;   /* logos · the line · text */
+}
+/* The line, through the middle of the dots, fading out into the past (right). */
+.about-timeline::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 82px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--rule), var(--rule) 94%, transparent);
+}
+.about-stop {
+  display: grid;
+  grid-row: 1 / 4;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  text-align: center;
+  padding: 0 14px;
+  animation: proj-in 0.6s calc(0.15s + var(--i) * 0.08s) both cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.about-stop-logo { display: grid; place-items: end center; width: 100%; padding-bottom: 6px; }
+.about-stop-logo img { max-width: 140px; max-height: 60px; object-fit: contain; }
+.dash-dark .about-stop-logo img.is-mono { filter: brightness(0) invert(1); }
+.about-stop-name { font-size: 26px; line-height: 1.1; color: var(--ink); }
+.about-stop-dot {
+  align-self: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--rule);
+}
+.about-stop.is-now .about-stop-dot {
+  background: var(--plum);
+  border-color: var(--plum);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--plum) 25%, transparent);
+}
+.about-stop-text { display: flex; flex-direction: column; align-items: inherit; }
+.about-stop-dates { margin-top: 2px; font-size: 13px; color: var(--label); }
+.about-stop-role { margin-top: 2px; font-size: 16px; line-height: 1.2; color: var(--ink); }
+
+@media (max-width: 899px) {
+  .about-row-top { height: auto; flex-wrap: wrap; }
+  .about-photo { flex: 1 1 100%; padding: 24px 0; }
+  .about-photo img { width: 50%; }
+  .about-story, .about-skills { flex: 1 1 100%; }
+  .about-story p { font-size: 17px; }
+  /* Down the page instead: the line on the left, each stop beside it. */
+  .about-timeline { display: flex; flex-direction: column; gap: 28px; padding-left: 28px; }
+  .about-timeline::before { left: 6px; right: auto; top: 6px; bottom: 6px; width: 1px; height: auto; background: var(--rule); }
+  .about-stop { display: grid; grid-template-rows: none; grid-template-columns: 1fr; justify-items: start; text-align: left; padding: 0; position: relative; }
+  .about-stop-dot { position: absolute; left: -28px; top: 4px; }
+  .about-stop-text { align-items: flex-start; }
+  .about-stop-logo { order: 3; place-items: start; padding: 8px 0 0; }
+  .about-stop-logo img { max-width: 140px; max-height: 60px; }
+  .about-stop-name { font-size: 22px; }
+  .about-stop-dates { margin-top: 0; }
+}

@@ -136,7 +136,7 @@ export default function CaseStudyNav({ movements }) {
               className={`cs-secnav-link ${current ? 'is-current' : ''}`}
               aria-current={current ? 'true' : undefined}
             >
-              {m.sans}
+              {m.script} {m.sans}
             </a>
           )
         })}

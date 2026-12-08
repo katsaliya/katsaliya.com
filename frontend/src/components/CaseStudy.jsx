@@ -33,10 +33,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 
-import Nav from './Nav'
 import GoldStar from './GoldStar'
-import SiteFooter from './SiteFooter'
-import MarqueeTitle from './MarqueeTitle'
 import DragStrip from './DragStrip'
 import CursorTag from './CursorTag'
 import LogoOrb from './LogoOrb'
@@ -44,9 +41,11 @@ import JourneyMilestones from './JourneyMilestones'
 import CaseStudyNav from './CaseStudyNav'
 import useCaseStudyMotion from './useCaseStudyMotion'
 
+import { useMode, useThemedBody } from './dashboard/mode'
 import '../styles/case-study.css'
+import '../styles/case-study-theme.css'
 
-const SCRIPT_FONT = "'Coneria Script Slanted', cursive"
+const SCRIPT_FONT = "'Inter', sans-serif"   // was the Coneria script; Inter to match the dashboard pages
 
 /* The site's micro-label. The plus and brackets are CSS (see .cs-label), so
    the convention lives in one place. */
@@ -1389,6 +1388,8 @@ function Block({ block, reduceMotion }) {
 
 export default function CaseStudy({ study, reduceMotion = false }) {
   const rootRef = useRef(null)
+  const [mode] = useMode()   /* night / light, set from the Dashboard */
+  useThemedBody(mode)
   const heroRef = useRef(null)
   const motifRef = useRef(null)
 
@@ -1409,7 +1410,10 @@ export default function CaseStudy({ study, reduceMotion = false }) {
       if (!vh || !vw) return
       /* Floored as well as capped, so an unusually short or narrow window
          shrinks the orb rather than erasing it. */
-      setOrbSize(Math.round(Math.max(240, Math.min(560, vh * 0.55, vw * 0.34))))
+      /* From 1100px the story is a 720px column (case-study-theme.css) and
+         the orb lives in the space to its right, so it fits that gutter. */
+      const gutter = vw >= 1100 ? (vw - 768) / 2 - 16 : Infinity
+      setOrbSize(Math.round(Math.max(240, Math.min(560, vh * 0.55, vw * 0.34, gutter))))
     }
     fit()
     window.addEventListener('resize', fit)
@@ -1432,14 +1436,16 @@ export default function CaseStudy({ study, reduceMotion = false }) {
      one sentence that has to land. */
 
   useEffect(() => {
-    document.body.className = 'page-light-body page-case-study'
+    /* add/remove, not set: during a page slide the page on its way out is
+       still mounted, with its own body class */
+    document.body.classList.add('page-case-study')
     /* With the title in a marquee below the fold, the tab is the only place
        the project is named on arrival. */
     const previousTitle = document.title
     document.title = `${title} — Kataliya Sungkamee`
     window.scrollTo(0, 0)
     return () => {
-      document.body.className = ''
+      document.body.classList.remove('page-case-study')
       document.title = previousTitle
     }
   }, [study.slug, title])
@@ -1464,8 +1470,7 @@ export default function CaseStudy({ study, reduceMotion = false }) {
   })()
 
   return (
-    <div className="site-wrapper">
-      <Nav />
+    <div className={`site-wrapper cs-theme dash-${mode}`}>
 
       <main className="cs-page" ref={rootRef}>
 
@@ -1587,7 +1592,8 @@ export default function CaseStudy({ study, reduceMotion = false }) {
                       ? {
                           fontFamily: brand.font,
                           fontWeight: brand.weight,
-                          color: brand.color,
+                          '--brand': brand.color,
+                          color: 'var(--brand)',
                           letterSpacing: brand.letterSpacing,
                           /* Both optional. `size` is for wordmarks long
                              enough that the shared clamp breaks them over
@@ -1683,17 +1689,10 @@ export default function CaseStudy({ study, reduceMotion = false }) {
                   : 'cs-movement--light bg-[var(--ivory)]'
             } relative w-full pt-12 md:pt-16`}
           >
-            <MarqueeTitle
-              script={m.script}
-              sans={m.sans}
-              number={m.number}
-              trailing={m.trailing}
-              ariaLabel={`${m.script} ${m.sans}, part ${m.number}`}
-              reduceMotion={reduceMotion}
-              size="var(--cs-t-marquee)"
-              swapFaces
-              className="cs-marquee mb-10 md:mb-14"
-            />
+            <h2 className="cs-movement-title shell">
+              {m.script} {m.sans}
+              {m.number && <span className="cs-movement-num">({m.number})</span>}
+            </h2>
 
             <div className="cs-sections shell">
               {m.sections.map((s) => (
@@ -1713,7 +1712,7 @@ export default function CaseStudy({ study, reduceMotion = false }) {
                           are the only one in their movement drop the numeral
                           and keep the label. */}
                       {!s.noNumeral && (
-                        <span className="cs-numeral" style={{ fontFamily: SCRIPT_FONT }} aria-hidden="true" />
+                        <span className="cs-numeral" aria-hidden="true" />
                       )}
                       <Label>{s.label}</Label>
                     </div>
@@ -1735,12 +1734,11 @@ export default function CaseStudy({ study, reduceMotion = false }) {
 
         <div className="cs-footer-link shell">
           <Link to="/work" className="cs-back-link">
-            <span aria-hidden="true">←</span> back to work
+            <span aria-hidden="true">←</span> Selected work
           </Link>
         </div>
       </main>
 
-      <SiteFooter reduceMotion={reduceMotion} />
     </div>
   )
 }

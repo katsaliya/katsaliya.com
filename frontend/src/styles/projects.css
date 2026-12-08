@@ -1,0 +1,257 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROJECTS — /work styles. Built on the Dashboard's theme and glass
+   (dashboard.css); sizes are Figma px on a 1440-wide page zoomed by --z.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.proj { overflow-x: clip; }
+.proj-page {
+  position: relative;
+  width: 1440px;
+  margin: 0 auto;
+  padding: 0 21px 150px;         /* room for the nav below */
+  zoom: var(--z, 1);
+}
+/* Title, Mode and the chips, at their Figma places; the grid (or the
+   Wheel) starts below, at y 132. The title is 60px, as on xiangyidesign.com
+   (it was Figma's 128px). */
+.proj-head { position: relative; height: 132px; margin: 0 -21px; }
+.proj-page-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 0 21px;
+  z-index: 60;
+}
+/* Wheel view: the ring's projects in a row where the filters were, plain
+   text, no pills. The ring sets each name's opacity (1 for the one in
+   front, 0.2 for the rest) and, inline, a size and place meant for its old
+   column, which these override. */
+.proj-ring-list { min-height: 21px; display: flex; align-items: center; }
+.wc-list-inline {
+  position: static !important;
+  top: auto !important;
+  font-size: 15.6272px !important;
+  line-height: 19px;
+  margin: 0;
+  padding: 0;
+  gap: 6px 26px;
+  color: var(--ink);
+}
+.wc-list-inline li { letter-spacing: -0.04em; white-space: nowrap; transition: none; }
+.wc-list-inline li:hover { opacity: 0.6 !important; }
+.wc-list-inline li[aria-current] { opacity: 1 !important; }
+/* The Wheel's page in the current mode (its own class makes it light). */
+body.page-work-carousel-body.page-dashboard { background: #000; }
+body.page-work-carousel-body.page-dashboard[data-dash-mode='light'] { background: #f3f1ec; }
+.dash-dark.is-wheel { --ring-ink: #ffffff; }
+
+.proj-title {
+  position: absolute;
+  left: 24px;
+  top: 16px;
+  margin: 0;
+  font-family: var(--display-font, 'Inter', sans-serif);   /* Worldstar: shared.css */
+  font-weight: 400;
+  font-size: 60px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--plum);
+  white-space: nowrap;
+}
+.dash-dark .proj-title { color: #a8355b; }   /* plum, lifted a little so it holds on black */
+
+
+/* ── Filter chips + Grid / Wheel ────────────────────────────────────────── */
+.proj-bar {
+  position: absolute;
+  left: 21px;
+  right: 21px;
+  top: 92px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.proj-chips { display: flex; gap: 10px; }
+
+/* Bento / Wheel. The site's own take on a segmented switch: the track is
+   the same glass as the nav, the marker is a plum pill, and it travels
+   like a drop of ink, its leading edge reaching the new side first and the
+   trailing edge catching up, so it stretches as it goes. The icon of the
+   view that turns on gives a small hop (Bento's blocks shuffle, Wheel's
+   cards turn over). */
+.proj-views {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--glass-stroke);
+  box-shadow: var(--card-shadow), inset 0 1px 0 var(--glass-sheen);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.proj-views-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  right: 50%;
+  border-radius: 999px;
+  background: var(--plum);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--plum) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  /* Moving right: the right edge leads, the left follows. */
+  transition: right 0.32s cubic-bezier(0.3, 0.9, 0.3, 1), left 0.42s 0.1s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.proj-views.is-wheel .proj-views-pill {
+  left: 50%;
+  right: 3px;
+  /* Moving left: the left edge leads. */
+  transition: left 0.32s cubic-bezier(0.3, 0.9, 0.3, 1), right 0.42s 0.1s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.proj-view {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 15px;
+  font-size: 15.6272px;
+  color: var(--label);
+  transition: color 0.3s 0.08s;
+}
+.proj-view:hover { color: var(--ink); }
+.proj-view.is-on, .proj-view.is-on:hover { color: #fff; }
+.proj-view svg { width: 16px; height: 16px; fill: currentColor; overflow: visible; }
+.proj-view svg rect { transform-box: fill-box; transform-origin: center; }
+.proj-view.is-on svg { animation: proj-icon-hop 0.5s 0.12s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.proj-view.is-on .icon-bento rect:nth-child(1) { animation: proj-shuffle-a 0.5s 0.12s ease both; }
+.proj-view.is-on .icon-bento rect:nth-child(4) { animation: proj-shuffle-b 0.5s 0.12s ease both; }
+.proj-view.is-on .icon-wheel rect:nth-child(2) { animation: proj-turn 0.55s 0.12s ease both; }
+@keyframes proj-icon-hop { 40% { transform: translateY(-2px) scale(1.12); } }
+@keyframes proj-shuffle-a { 50% { transform: translate(1px, 1px) scale(0.8); } }
+@keyframes proj-shuffle-b { 50% { transform: translate(-1px, -1px) scale(0.8); } }
+@keyframes proj-turn { 50% { transform: scaleY(0.2); } }
+.proj-chip {
+  height: 21px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 70px;
+  background: var(--card);
+  border: 1px solid var(--glass-stroke);
+  box-shadow: inset 0 1px 0 var(--glass-sheen);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  font-size: 15.6272px;
+  line-height: 19px;
+  color: var(--plum);
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+.dash-dark .proj-chip { color: var(--label); }
+.proj-chip:hover { color: var(--ink); }
+.proj-chip.is-on { background: var(--plum); border-color: var(--plum); color: #fff; }
+/* Selected work's pills are flat, not glass: Figma's plain fill and hairline
+   edge, no blur or sheen. (About's tags keep the glass.) */
+.proj:not(.about) .proj-chip,
+.proj:not(.about) .proj-views {
+  background: rgba(168, 165, 165, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.proj:not(.about) .proj-chip.is-on { background: var(--plum); border-color: var(--plum); }
+.dash-dark.proj:not(.about) .proj-chip:not(.is-on),
+.dash-dark.proj:not(.about) .proj-views { background: rgba(168, 165, 165, 0.14); border-color: transparent; }
+
+/* ── Bento grid ─────────────────────────────────────────────────────────── */
+.proj-grid { display: flex; flex-direction: column; gap: 20px; }
+.proj-row {
+  display: flex;
+  gap: 20px;
+  animation: proj-in 0.5s calc(var(--i) * 0.06s) both cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes proj-in { from { opacity: 0; transform: translateY(14px); } }
+.proj-row-studies { height: 458px; }
+.proj-row-videos { height: 554px; }
+/* Figma's three widths, 523 / 334 / 484, as shares of the row. */
+.proj-row-studies .proj-cell { flex: 0 0 calc((100% - 40px) * 523 / 1341); }
+.proj-row-studies .proj-cell-1 { flex-basis: calc((100% - 40px) * 334 / 1341); }
+.proj-row-studies .proj-cell-2 { flex-basis: calc((100% - 40px) * 484 / 1341); }
+.proj-row-videos .proj-cell { flex: 0 0 calc((100% - 60px) / 4); }
+/* A row with fewer cards than it holds still fills the width. */
+.proj-row-studies .proj-cell:only-child { flex: 1 1 auto; }
+
+.proj-card {
+  overflow: hidden;
+  color: #fff;
+  border-radius: 14.891px;
+}
+.proj-video { border-radius: 10px; }
+.proj-card > .proj-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.4s;
+}
+.proj-card:hover > .proj-card-img, .proj-card:focus-visible > .proj-card-img { transform: scale(1.03); }
+.proj-card.is-soon > .proj-card-img { filter: saturate(0.6); }
+/* Name and details on a dark fade along the bottom, so they read on any photo. */
+.proj-card > .proj-card-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 60px 18px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+  border-radius: 0 0 inherit inherit;
+  pointer-events: none;
+}
+.proj-card-name { font-size: 22px; line-height: 1.1; }
+.proj-card-type { font-size: 14px; line-height: 1.3; opacity: 0.8; text-align: right; }
+.proj-video .proj-card-meta { flex-direction: column; align-items: flex-start; gap: 2px; }
+.proj-video .proj-card-name { font-size: 18px; }
+.proj-video .proj-card-type { text-align: left; }
+.proj-card > .proj-card-soon {
+  top: 14px;
+  right: 14px;
+  padding: 4px 10px;
+  border-radius: 70px;
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: 13px;
+}
+.proj-empty { color: var(--label); font-size: 18px; }
+
+/* ── Narrow screens: no zoom; the rows wrap ─────────────────────────────── */
+@media (max-width: 899px) {
+  .proj-page { width: auto; padding: 0 16px 120px; }
+  .proj-head { height: auto; margin: 0; padding-top: 16px; }
+  .proj-title, .proj-bar { position: relative; left: auto; top: auto; right: auto; }
+  .proj-title { font-size: 40px; line-height: 1.05; white-space: normal; }
+  .proj-bar { flex-wrap: wrap; gap: 10px; margin: 18px 0 20px; }
+  .proj-chips { flex-wrap: wrap; }
+  .proj-grid, .proj-row { gap: 12px; }
+  .proj-row { flex-wrap: wrap; height: auto; }
+  .proj-row-studies .proj-cell, .proj-row-studies .proj-cell-1, .proj-row-studies .proj-cell-2 { flex: 1 1 100%; height: 300px; }
+  .proj-row-videos .proj-cell { flex: 0 0 calc(50% - 6px); aspect-ratio: 334 / 554; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proj-row { animation: none; }
+  .proj-views-pill { transition: none; }
+  .proj-view svg, .proj-view svg rect { animation: none !important; }
+  .proj-card > .proj-card-img { transition: none; }
+}

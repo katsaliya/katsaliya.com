@@ -22,7 +22,9 @@ const FONT = "'DM Sans', sans-serif"
    already learned the gesture. */
 let hintShown = false
 
-export default function WorkCarousel() {
+/* `nav={false}` when the Projects page shows the ring as its Wheel view and
+   brings its own nav. */
+export default function WorkCarousel({ nav = true, dark = false, listTarget = null }) {
   const navigate = useNavigate()
   const [note, setNote] = useState(null)
   const [noteOpen, setNoteOpen] = useState(false)
@@ -33,9 +35,11 @@ export default function WorkCarousel() {
   const hintTimer = useRef(null)
 
   useEffect(() => {
-    document.body.className = 'page-work-carousel-body'
+    /* add/remove rather than set className, so it doesn't wipe the Projects
+       page's own body class when the ring is that page's Wheel view */
+    document.body.classList.add('page-work-carousel-body')
     return () => {
-      document.body.className = ''
+      document.body.classList.remove('page-work-carousel-body')
       clearTimeout(hideTimer.current)
       clearTimeout(dropTimer.current)
       clearTimeout(hintTimer.current)
@@ -96,8 +100,8 @@ export default function WorkCarousel() {
 
   return (
     <>
-      <Nav />
-      <Carousel onOpen={handleOpen} onReady={handleReady} />
+      {nav && <Nav />}
+      <Carousel onOpen={handleOpen} onReady={handleReady} dark={dark} listTarget={listTarget} />
       {hint &&
         createPortal(
           /* A full-width row to centre in, so the pill's own transform is

@@ -288,7 +288,8 @@ export function createMeta(refs, params) {
     // as one piece across a breakpoint instead of half of it growing.
     if (list) {
       list.style.fontSize = `${params.listSize * textK}vw`;
-      list.style.top = `${params.listTop}vh`;
+      /* listTop is a share of the ring's own height, below any header. */
+      list.style.top = `calc(var(--ring-top, 0px) + (100vh - var(--ring-top, 0px)) * ${params.listTop / 100})`;
     }
     if (loader) {
       loader.style.bottom = `${params.loaderBottom}vh`;

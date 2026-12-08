@@ -1,0 +1,60 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PAGE SLIDE — the iOS-style move between pages (components/PageSlide.jsx).
+   The curve is close to iOS's own navigation spring.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ps-in, .ps-out {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform;
+  animation-duration: 0.52s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  animation-fill-mode: both;
+}
+/* The page on top casts a soft shadow on the one beneath; the one beneath
+   dims a little, as in iOS. */
+.ps-in::after, .ps-out::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  animation: 0.52s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation-name: none;
+}
+
+/* Forward: the new page slides in from the right, over the old one. */
+.ps-push .ps-out { z-index: 1; animation-name: ps-left; }
+.ps-push .ps-out::after { animation-name: ps-dim; }
+.ps-push .ps-in { z-index: 2; animation-name: ps-from-right; box-shadow: -12px 0 40px rgba(0, 0, 0, 0.25); }
+
+/* Back: the page on top slides off to the right, uncovering the old one. */
+.ps-pop .ps-out { z-index: 2; animation-name: ps-to-right; box-shadow: -12px 0 40px rgba(0, 0, 0, 0.25); }
+.ps-pop .ps-in { z-index: 1; animation-name: ps-from-left; }
+.ps-pop .ps-in::after { animation-name: ps-undim; }
+
+/* Between the home pages (About · Dashboard · Projects): side by side, like
+   iPad home screen pages. Both move the whole width together, no dimming,
+   easing out the way a released swipe settles. */
+.ps-next .ps-in, .ps-next .ps-out, .ps-prev .ps-in, .ps-prev .ps-out {
+  animation-duration: 0.62s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ps-next .ps-out { animation-name: ps-to-left-full; }
+.ps-next .ps-in { animation-name: ps-from-right; }
+.ps-prev .ps-out { animation-name: ps-to-right; }
+.ps-prev .ps-in { animation-name: ps-from-left-full; }
+@keyframes ps-to-left-full   { from { transform: none; } to { transform: translateX(-100%); } }
+@keyframes ps-from-left-full { from { transform: translateX(-100%); } to { transform: none; } }
+
+@keyframes ps-from-right { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes ps-to-right   { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes ps-left       { from { transform: none; } to { transform: translateX(-30%); } }
+@keyframes ps-from-left  { from { transform: translateX(-30%); } to { transform: none; } }
+@keyframes ps-dim        { from { opacity: 0; } to { opacity: 0.25; } }
+@keyframes ps-undim      { from { opacity: 0.25; } to { opacity: 0; } }
+
+/* Nothing in a sliding page takes clicks until it settles. */
+.ps-in, .ps-out { pointer-events: none; }

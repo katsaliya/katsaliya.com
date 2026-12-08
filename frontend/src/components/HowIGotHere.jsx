@@ -41,7 +41,7 @@ const FONT = "'DM Sans', sans-serif"
    LinkedIn. Give any handle an explicit `url` to override the default. */
 const IG = (handle) => `https://www.instagram.com/${handle}`
 
-const PARAGRAPHS = [
+export const PARAGRAPHS = [
   {
     text: 'I recently graduated from San Francisco State University as a double major in Computer Science and Business Marketing.',
   },

@@ -36,8 +36,9 @@ gsap.registerPlugin(ScrollTrigger)
 /* ─── IMPORT ALL PAGE COMPONENTS ─── */
 /* Each import loads a different page that users can navigate to */
 
-/* Home page (bio hero) + About (scrolled-into section of the same page) */
-import Home from './pages/Home'
+/* Home page — the dashboard (Figma redesign). The previous scrolling home
+   page is still in pages/Home.jsx until the redesign is signed off. */
+import Dashboard from './pages/Dashboard'
 
 /* Bluecore case study page */
 import Bluecore from './pages/Bluecore'
@@ -45,8 +46,11 @@ import Bluecore from './pages/Bluecore'
 /* Known case study page */
 import Known from './pages/Known'
 
-/* Work carousel page — the ring, ported from the Viscose-carousel reference */
-import WorkCarousel from './pages/WorkCarousel'
+/* Projects page: bento grid, with the ring as its Wheel view */
+import Projects from './pages/Projects'
+
+/* About page: the person icon in the nav */
+import About from './pages/About'
 
 /* Emporium renders straight from its data through CaseStudy, with no page
    file of its own. */
@@ -59,6 +63,7 @@ import { EMPORIUM } from './data/caseStudies'
    different components. See components/ChalkTexture.jsx. */
 import ChalkTexture from './components/ChalkTexture'
 import GlassLens from './components/GlassLens'
+import PageSlide, { AppNav } from './components/PageSlide'
 
 /* ─────────────────────────────────────────────────────────────────────────
    MAIN APP COMPONENT
@@ -160,15 +165,20 @@ export default function App() {
       <GlassLens />
 
       {/* Routes container: holds all page route definitions */}
-      <Routes>
+      {/* Pages slide like iOS between routes (PageSlide); the bottom nav
+          stays still above them. */}
+      <PageSlide render={(location) => (
+      <Routes location={location}>
 
-        {/* Home page — bio hero + About scrolled below it */}
-        {/* path="/" = when URL is "katsaliya.com/" (root) */}
-        <Route path="/" element={<Home />} />
+        {/* Home page — the dashboard */}
+        <Route path="/" element={<Dashboard />} />
 
-      {/* Work carousel page — the WebGL ring */}
+      {/* Projects: bento grid, or the WebGL ring as its Wheel view */}
       {/* path="/work" = when URL is "katsaliya.com/work" */}
-      <Route path="/work" element={<WorkCarousel />} />
+      <Route path="/work" element={<Projects />} />
+
+      {/* About: the person icon in the nav */}
+      <Route path="/about" element={<About />} />
 
       {/* BlueCore case study page */}
       {/* path="/bluecore" = when URL is "katsaliya.com/bluecore" */}
@@ -197,6 +207,8 @@ export default function App() {
         {/* 3. Add route here: <Route path="/newpage" element={<NewPage />} /> */}
 
       </Routes>
+      )} />
+      <AppNav />
     </>
   )
 }

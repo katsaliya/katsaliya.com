@@ -44,3 +44,8 @@
 .wc-hint {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
 }
+
+/* The ring's stage and the names either side of it start below any page
+   header (--ring-top, set by the Projects page; 0 on its own). */
+.wc-stage { top: var(--ring-top, 0px); }
+.wc-mid { top: calc(var(--ring-top, 0px) + (100vh - var(--ring-top, 0px)) / 2); }
