@@ -12,7 +12,8 @@
 
    A plum loading screen (one pink line, like xiangyidesign.com's) holds the
    page back until the fonts, the phone and the first seconds of the video
-   are in, so it appears whole.
+   are in, then asks for a tap: that tap is what lets the browser play the
+   sparkle sound and the video with sound.
 
    THE VIDEO: put the file at public/video/wix-about-me.mp4 (and, if you
    like, a still at public/video/wix-about-me-poster.jpg). Until it is
@@ -21,6 +22,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useMode, useThemedBody } from '../components/dashboard/mode'
+import { playSparkle } from '../components/sparkle'
 import '../styles/dashboard.css'
 import '../styles/wix.css'
 
@@ -45,7 +47,8 @@ export default function Wix() {
   const [missing, setMissing] = useState(false)
   const [muted, setMuted] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [ready, setReady] = useState(false)     // loader starts fading
+  const [loaded, setLoaded] = useState(false)   // line full: "Tap to enter" shows
+  const [ready, setReady] = useState(false)     // tapped: loader starts fading
   const [gone, setGone] = useState(false)       // loader removed
   const video = useRef(null)
 
@@ -66,7 +69,7 @@ export default function Wix() {
       finished = true
       setProgress(1)
       const wait = Math.max(0, MIN_SHOW - (performance.now() - start))
-      setTimeout(() => setReady(true), wait + 350)   // let the line reach the end
+      setTimeout(() => setLoaded(true), wait + 350)   // let the line reach the end
     }
     const load = (src, key) => {
       const img = new Image()
@@ -103,20 +106,23 @@ export default function Wix() {
     }
   }, [])
 
-  /* Plays as soon as the loader lifts. Browsers only allow that with the
-     sound on if the visitor has already interacted with the site, so it
-     tries with sound first, and if that is refused, plays muted and shows
-     a "Tap for sound" button. */
-  useEffect(() => {
+  /* The tap that lifts the loader. Browsers only allow sound after the
+     visitor taps or clicks, so this tap plays the sparkle and starts the
+     video with sound, both right here inside the tap. If the browser still
+     refuses sound, it plays muted with a "Tap for sound" button. */
+  const enter = () => {
+    if (ready) return
+    playSparkle()
+    setReady(true)
     const v = video.current
-    if (!v || !ready) return
+    if (!v) return
     v.muted = false
     v.play().catch(() => {
       v.muted = true
       setMuted(true)
       v.play().catch(() => {})
     })
-  }, [missing, ready])
+  }
   const unmute = () => {
     const v = video.current
     if (!v) return
@@ -135,17 +141,25 @@ export default function Wix() {
     <>
     {!gone && (
       <div
-        className={`wix-loader ${ready ? 'is-done' : ''}`}
-        role="progressbar"
-        aria-label="Loading"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(progress * 100)}
+        className={`wix-loader ${loaded ? 'is-loaded' : ''} ${ready ? 'is-done' : ''}`}
+        onClick={loaded ? enter : undefined}
         onTransitionEnd={(e) => { if (ready && e.target === e.currentTarget) setGone(true) }}
       >
-        <span className="wix-loader-track">
+        <span
+          className="wix-loader-track"
+          role="progressbar"
+          aria-label="Loading"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress * 100)}
+        >
           <span className="wix-loader-line" style={{ transform: `scaleX(${progress})` }} />
         </span>
+        {loaded && (
+          <button type="button" className="wix-enter" onClick={(e) => { e.stopPropagation(); enter() }} autoFocus>
+            Tap to enter
+          </button>
+        )}
       </div>
     )}
     <main className={`dash dash-${mode} wix ${ready ? 'is-ready' : ''}`}>
