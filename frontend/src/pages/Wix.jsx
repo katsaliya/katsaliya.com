@@ -133,7 +133,7 @@ export default function Wix() {
 
   useEffect(() => {
     const previous = document.title
-    document.title = 'Kataliya Sungkamee × Wix'
+    document.title = 'Kataliya Sungkamee × Wix & Base44'
     return () => { document.title = previous }
   }, [])
 
@@ -180,7 +180,7 @@ export default function Wix() {
 
       <section className="wix-stage">
         <header className="wix-head">
-          <p className="wix-kicker">For Wix · Social Media Manager</p>
+          <p className="wix-kicker">For Wix &amp; Base44 · Social Media Manager / Social Video Content Creator</p>
           <h1 className="wix-title">Kataliya Sungkamee</h1>
         </header>
 

@@ -73,12 +73,15 @@
   flex-direction: column;
   align-items: center;
   gap: 18px;
-  padding: 40px 16px 100px;   /* clear of the nav */
+  padding: 28px 16px 100px;   /* clear of the nav */
 }
 .wix-head { text-align: center; }
 .wix-kicker {
-  margin: 0 0 6px;
+  margin: 0 auto 6px;
+  max-width: 300px;      /* breaks after the "/" on phones, not mid-title */
   font-size: 13px;
+  line-height: 1.35;
+  text-wrap: balance;
   letter-spacing: -0.02em;
   color: var(--label);
 }
