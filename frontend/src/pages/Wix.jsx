@@ -10,6 +10,10 @@
    for this" in Worldstar drift past forever, every other row the other way,
    on the site's night / light ground.
 
+   A plum loading screen (one pink line, like xiangyidesign.com's) holds the
+   page back until the fonts, the phone and the first seconds of the video
+   are in, so it appears whole.
+
    THE VIDEO: put the file at public/video/wix-about-me.mp4 (and, if you
    like, a still at public/video/wix-about-me-poster.jpg). Until it is
    there, the frame says so.
@@ -26,6 +30,12 @@ const POSTER = '/video/wix-about-me-poster.jpg'
 /* The lines in the background. Each row cycles through them from a
    different starting point, so no two rows read the same. */
 const PHRASES = ['Hired', 'Let\u2019s chat', 'Call me', 'I\u2019m ready for this']
+/* The loader holds the page back until these are in, or MAX_WAIT passes. */
+const PHONE = '/wix/phone-frame.png'
+const VIDEO_AHEAD = 8   // seconds of video buffered before the page shows
+const MIN_SHOW = 900    // ms: the line always gets to draw
+const MAX_WAIT = 12000  // ms: on a very slow connection, show it anyway
+
 const ROWS = 9          // rows filling the screen
 const PER_ROW = 8       // phrases in one run; the run is drawn twice so it loops seamlessly
 
@@ -34,22 +44,79 @@ export default function Wix() {
   useThemedBody(mode)
   const [missing, setMissing] = useState(false)
   const [muted, setMuted] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [ready, setReady] = useState(false)     // loader starts fading
+  const [gone, setGone] = useState(false)       // loader removed
   const video = useRef(null)
 
-  /* Plays as soon as the page opens. Browsers only allow that with the
+  /* The loader: a dark plum screen with one pink line that fills as the
+     fonts, the phone, the poster and the first seconds of video arrive,
+     then fades to reveal the page. */
+  useEffect(() => {
+    let done = { fonts: 0, phone: 0, poster: 0, video: 0 }
+    let finished = false
+    const start = performance.now()
+    const update = () => {
+      const p = (done.fonts + done.phone + done.poster + done.video * 3) / 6
+      setProgress((prev) => Math.max(prev, p))
+      if (p >= 1) finish()
+    }
+    const finish = () => {
+      if (finished) return
+      finished = true
+      setProgress(1)
+      const wait = Math.max(0, MIN_SHOW - (performance.now() - start))
+      setTimeout(() => setReady(true), wait + 350)   // let the line reach the end
+    }
+    const load = (src, key) => {
+      const img = new Image()
+      img.onload = img.onerror = () => { done[key] = 1; update() }
+      img.src = src
+    }
+    document.fonts.ready.then(() => { done.fonts = 1; update() })
+    load(PHONE, 'phone')
+    load(POSTER, 'poster')
+
+    const v = video.current
+    const onProgress = () => {
+      if (!v || !v.duration) return
+      const ahead = v.buffered.length ? v.buffered.end(0) : 0
+      done.video = Math.min(1, ahead / Math.min(VIDEO_AHEAD, v.duration))
+      update()
+    }
+    const onEnough = () => { done.video = 1; update() }
+    if (v) {
+      v.addEventListener('progress', onProgress)
+      v.addEventListener('loadedmetadata', onProgress)
+      v.addEventListener('canplaythrough', onEnough)
+      v.addEventListener('error', onEnough)
+    } else done.video = 1
+    const cap = setTimeout(finish, MAX_WAIT)
+    return () => {
+      clearTimeout(cap)
+      if (v) {
+        v.removeEventListener('progress', onProgress)
+        v.removeEventListener('loadedmetadata', onProgress)
+        v.removeEventListener('canplaythrough', onEnough)
+        v.removeEventListener('error', onEnough)
+      }
+    }
+  }, [])
+
+  /* Plays as soon as the loader lifts. Browsers only allow that with the
      sound on if the visitor has already interacted with the site, so it
      tries with sound first, and if that is refused, plays muted and shows
      a "Tap for sound" button. */
   useEffect(() => {
     const v = video.current
-    if (!v) return
+    if (!v || !ready) return
     v.muted = false
     v.play().catch(() => {
       v.muted = true
       setMuted(true)
       v.play().catch(() => {})
     })
-  }, [missing])
+  }, [missing, ready])
   const unmute = () => {
     const v = video.current
     if (!v) return
@@ -65,7 +132,23 @@ export default function Wix() {
   }, [])
 
   return (
-    <main className={`dash dash-${mode} wix`}>
+    <>
+    {!gone && (
+      <div
+        className={`wix-loader ${ready ? 'is-done' : ''}`}
+        role="progressbar"
+        aria-label="Loading"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress * 100)}
+        onTransitionEnd={(e) => { if (ready && e.target === e.currentTarget) setGone(true) }}
+      >
+        <span className="wix-loader-track">
+          <span className="wix-loader-line" style={{ transform: `scaleX(${progress})` }} />
+        </span>
+      </div>
+    )}
+    <main className={`dash dash-${mode} wix ${ready ? 'is-ready' : ''}`}>
       {/* The background: endless rows of the phrases. Decorative only. */}
       <div className="wix-field" aria-hidden="true">
         {Array.from({ length: ROWS }, (_, r) => (
@@ -90,7 +173,7 @@ export default function Wix() {
         {/* The phone (public/wix/phone-frame.png), with the video set into
             its screen and the camera island drawn back over the top. */}
         <div className="wix-frame">
-          <img className="wix-phone" src="/wix/phone-frame.png" alt="" aria-hidden="true" />
+          <img className="wix-phone" src={PHONE} alt="" aria-hidden="true" />
           <div className="wix-screen">
           {missing ? (
             <div className="wix-missing">Video coming soon</div>
@@ -102,7 +185,6 @@ export default function Wix() {
                 src={VIDEO}
                 poster={POSTER}
                 controls
-                autoPlay
                 playsInline
                 preload="auto"
                 onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
@@ -124,5 +206,6 @@ export default function Wix() {
         </div>
       </section>
     </main>
+    </>
   )
 }

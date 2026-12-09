@@ -181,3 +181,40 @@
 .wix-unmute svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes wix-nudge { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .wix-unmute { animation: none; } }
+
+/* ── The loader ──────────────────────────────────────────────────────────────
+   Dark plum, one thin pink line across the middle that fills as the page
+   loads, then the whole screen fades away. */
+.wix-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #2a0c1a;
+  transition: opacity 0.7s ease, visibility 0.7s;
+}
+.wix-loader.is-done { opacity: 0; visibility: hidden; }
+.wix-loader-track {
+  position: relative;
+  width: min(46vw, 380px);
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(245, 198, 214, 0.14);
+  overflow: hidden;
+}
+.wix-loader-line {
+  position: absolute;
+  inset: 0;
+  background: #f5c6d6;
+  box-shadow: 0 0 12px rgba(245, 198, 214, 0.6);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.35s ease-out;
+}
+/* The page settles in as the loader lifts. */
+.wix .wix-stage { transition: opacity 0.8s ease 0.15s, transform 0.8s ease 0.15s; }
+.wix:not(.is-ready) .wix-stage { opacity: 0; transform: translateY(12px); }
+@media (prefers-reduced-motion: reduce) {
+  .wix .wix-stage { transition: none; transform: none; }
+}
