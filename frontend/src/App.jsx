@@ -51,6 +51,8 @@ import Projects from './pages/Projects'
 
 /* About page: the person icon in the nav */
 import About from './pages/About'
+/* Unlisted: reached only by its link (the Wix application video) */
+import Wix from './pages/Wix'
 
 /* Emporium renders straight from its data through CaseStudy, with no page
    file of its own. */
@@ -195,6 +197,9 @@ export default function App() {
       <Route path="/known" element={<Known />} />
 
       <Route path="/emporium-thai-market" element={<CaseStudy study={EMPORIUM} />} />
+
+      {/* Unlisted, linked from nowhere on the site: shared by link only */}
+      <Route path="/wix" element={<Wix />} />
 
       {/* Anything else — /about, a typo, an old link — goes home rather
           than rendering an empty page. `replace` keeps the bad URL out of

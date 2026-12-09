@@ -31,6 +31,8 @@ import '../styles/page-slide.css'
 const ORDER = { '/about': 0, '/': 1, '/work': 2 }
 const PAGES = Object.keys(ORDER)
 const depth = (path) => ORDER[path] ?? 3
+/* Pages that get the mini nav but belong to no tab (unlisted pages). */
+const MINI_ONLY = ['/wix']
 const DURATION = { push: 520, pop: 520, next: 620, prev: 620 }   // ms; match page-slide.css
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -101,10 +103,11 @@ export function AppNav() {
     window.addEventListener('resize', on)
     return () => window.removeEventListener('resize', on)
   }, [])
-  if (!(pathname in ORDER) && !CASE_STUDIES.includes(pathname)) return null
+  const mini = CASE_STUDIES.includes(pathname) || MINI_ONLY.includes(pathname)
+  if (!(pathname in ORDER) && !mini) return null
   /* On a case study the nav collapses to the mini bar (mode + home,
      LinkedIn, About), as on xiangyidesign.com. */
-  if (CASE_STUDIES.includes(pathname)) {
+  if (mini) {
     return (
       <div key="mini" className={`dash dash-${mode} app-nav app-nav--mini`}>
         <MiniNav mode={mode} setMode={setMode} />

@@ -1,0 +1,183 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   WIX — /wix (pages/Wix.jsx). The dashboard's night / light ground, a field
+   of "Hired" in Worldstar drifting behind, and the video in a glass frame.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.wix {
+  --wix-pink: #f5c6d6;   /* the phone screen around the video */
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+/* ── The field: rows of "Hired", each sliding forever ──────────────────── */
+.wix-field {
+  position: absolute;
+  inset: -20% -10%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.05em;
+  font-family: var(--display-font, serif);
+  font-size: clamp(64px, 11vh, 140px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  /* Tilted a little, the way a hypnotist's spiral is never quite square. */
+  transform: rotate(-8deg);
+  pointer-events: none;
+  user-select: none;
+  /* Fades out at the top and bottom so the rows seem to come from nowhere. */
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+          mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+}
+.wix-row {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  /* Two loops at once: the slide (each row its own speed, so they drift in
+     and out of step; every other row the other way) and a slow pulse that
+     rolls down the rows like a wave. */
+  animation:
+    wix-slide calc(48s + var(--r) * 7s) linear infinite,
+    wix-pulse 6s ease-in-out calc(var(--r) * -0.66s) infinite;
+}
+.wix-row.is-reverse { animation-direction: reverse, normal; }
+.wix-run { display: flex; flex: none; }
+.wix-word { padding: 0 0.45em; color: var(--plum); letter-spacing: -0.01em; word-spacing: 0.12em; }
+.wix-row:nth-child(3n + 2) .wix-word { color: var(--ink); }
+.dash-dark .wix-word { color: #a8355b; }
+.dash-dark .wix-row:nth-child(3n + 2) .wix-word { color: #a8a5a5; }
+
+/* One run is half the row (it is drawn twice), so sliding by half loops. */
+@keyframes wix-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes wix-pulse { 0%, 100% { opacity: 0.08; } 50% { opacity: 0.26; } }
+
+/* A soft pool of the ground behind the title and video, so they read over
+   the moving words. */
+.wix::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 34% 52% at 50% 48%, var(--bg) 35%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ── The video ───────────────────────────────────────────────────────────── */
+.wix-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 40px 16px 100px;   /* clear of the nav */
+}
+.wix-head { text-align: center; }
+.wix-kicker {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  color: var(--label);
+}
+.wix-title {
+  margin: 0;
+  font-family: var(--display-font, serif);
+  font-weight: 400;
+  font-size: clamp(36px, 5vh, 52px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--plum);
+}
+.dash-dark .wix-title { color: #a8355b; }
+
+/* The phone: public/wix/phone-frame.png (588 x 1194). Its screen and
+   camera island are measured off the image, as fractions of it, so the
+   video sits exactly in the screen at any size. */
+.wix-frame {
+  position: relative;
+  height: min(72vh, 760px);
+  aspect-ratio: 588 / 1194;
+  max-width: calc(100vw - 32px);
+  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.35));
+}
+.wix-phone {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.wix-screen {
+  position: absolute;
+  left: 9.18%;           /* 54px of 588 */
+  width: 81.29%;         /* 478px */
+  top: 5.53%;            /* 66px of 1194 */
+  height: 86.85%;        /* 1037px */
+  border-radius: 12.8% / 5.9%;   /* the screen's 61px corners */
+  overflow: hidden;
+  background: var(--wix-pink);
+}
+.wix-island {
+  position: absolute;
+  left: 39.46%;          /* 232px */
+  width: 20.07%;         /* 118px */
+  top: 6.87%;            /* 82px */
+  height: 2.76%;         /* 33px */
+  border-radius: 999px;
+  background: #0a0a0a;
+  pointer-events: none;
+}
+.wix-video, .wix-missing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--wix-pink);
+  /* The screen is a little taller than the 9:16 video, so the whole video
+     shows with thin black bands above and below, as a real phone plays a
+     reel, and no caption on its edges is cut off. */
+  object-fit: contain;
+}
+.wix-missing {
+  display: grid;
+  place-items: center;
+  color: #7a1f3d;
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wix-row { animation: none; opacity: 0.18; }
+}
+
+/* Full screen shows the whole video, letterboxed, rather than cropping it
+   to fill the screen. */
+.wix-video:fullscreen { object-fit: contain; border-radius: 0; }
+.wix-video:-webkit-full-screen { object-fit: contain; border-radius: 0; }
+
+/* Shown when the browser only let it start muted. */
+.wix-unmute {
+  position: absolute;
+  top: 9%;               /* below the camera island */
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(20, 20, 20, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  animation: wix-nudge 2.4s ease-in-out infinite;
+}
+.wix-unmute svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes wix-nudge { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .wix-unmute { animation: none; } }
