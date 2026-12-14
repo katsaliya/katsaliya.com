@@ -12,7 +12,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useMode, useThemedBody } from '../components/dashboard/mode'
 import WorkCarousel from './WorkCarousel'
 import { CASE_STUDIES, FILTERS, VIDEOS } from '../data/projects'
@@ -119,7 +119,9 @@ function ViewSwitch({ view, setView }) {
 
 export default function Projects() {
   const [mode] = useMode()   /* set from the Dashboard's switch */
-  const [filter, setFilter] = useState('all')
+  /* Opens on a filter handed over by a link, e.g. /content → Content. */
+  const { state } = useLocation()
+  const [filter, setFilter] = useState(() => (FILTERS.some((f) => f.id === state?.filter) ? state.filter : 'all'))
   const [view, setView] = useState('grid')
   const [listSlot, setListSlot] = useState(null)   // where the Wheel puts its project list
   const [vw, setVw] = useState(() => document.documentElement.clientWidth)

@@ -201,6 +201,10 @@ export default function App() {
       {/* Unlisted, linked from nowhere on the site: shared by link only */}
       <Route path="/wix" element={<Wix />} />
 
+      {/* /content: a shareable link straight to Projects, filtered to
+          Content. It hands the filter over and lands on /work. */}
+      <Route path="/content" element={<Navigate to="/work" replace state={{ filter: 'social' }} />} />
+
       {/* Anything else — /about, a typo, an old link — goes home rather
           than rendering an empty page. `replace` keeps the bad URL out of
           history, so Back does not bounce through the redirect. */}
