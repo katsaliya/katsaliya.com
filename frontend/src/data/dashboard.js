@@ -13,27 +13,31 @@ export const LINKEDIN = 'https://linkedin.com/in/katsaliya'
 
 export const ID_CARD = {
   name: 'Kataliya Sungkamee',
-  basedIn: 'los angeles, open to moving',
+  basedIn: 'los angeles, open to relocation',
   // "Known for" types each of these out, then backspaces to the next.
-  knownFor: ['social media', 'go to market', 'product design', 'branding'],
+  knownFor: ['product marketing', 'go to market', 'social media', 'content creation', 'branding', 'growth'],
   // The TLDR, handwritten in the front NOTES box
-  intro: 'A multidisciplinary creative working where people, storytelling, and technology meet. I design brands and products, and I crave making people want to be a part of something.',
+  intro: 'A multidisciplinary creative working where people, storytelling, and technology meet. I\u2019ve helped launch brands and products and tell their stories through go-to-market, content, and design. I love making people want to be part of something that makes them feel bigger.',
   photo: '/dashboard/polaroid.webp', // the polaroid on the back, frame included
   photoAlt: 'Polaroid of Kataliya at her graduation, smiling in cap and gown in a ballpark full of graduates',
 }
 
 export const CONTACT = {
   resume: null, // TODO: link to the résumé PDF
-  tiktok: null, // TODO: TikTok profile link
+  tiktok: 'https://www.tiktok.com/@katsaliya',
 }
 
 /* The phone in the Content Reel card plays these in order; swipe or scroll
-   on the phone to skip. The account and impressions rows under it, and the
+   on the phone to skip. The account and numbers rows under it, and the
    link icon, change with each video.
    account: the account it was posted on · link: the post itself (until there
-   is one, the account's page). Impressions are per account, not per video,
-   since there are no exact numbers for every video (IMPRESSIONS below).
-   TODO: confirm each account, and swap each link for the post's own URL. */
+   is one, the account's page).
+   views: the video's own view count. Where there isn't one yet, the card
+   shows the account's total instead, labelled "account impressions", so
+   it never reads as one video's reach (IMPRESSIONS below).
+   TODO (owner): views for the founder intro (69.9K given, to confirm), First
+   Date Code ep. 1, the summer series and the Emporium reels; and swap each
+   link for the post's own URL. */
 const IMPRESSIONS = {
   '@known': '3M+',          // Known's 3M+ across social, from the case study
   '@celesteamadon': '3M+',  // TODO: same Known total — confirm or give this account its own
@@ -52,15 +56,14 @@ export const REEL = {
     { src: '/video/emporium-honey-ribs.mp4', poster: '/video/emporium-honey-ribs-poster.jpg',
       account: 'Emporium Thai', link: null },
     { src: '/video/known-1000-singles-recap.mp4', poster: '/video/known-1000-singles-recap-poster.jpg',
-      account: '@known', link: 'https://www.tiktok.com/@known' },
+      account: '@known', link: 'https://www.tiktok.com/@known', views: '89.9K' }, // 1000 Singles party recap
   ].map((v) => ({ ...v, impressions: IMPRESSIONS[v.account] })),
 }
 
-/* The clock shows the time where Kataliya is, not where the visitor is.
-   TODO: confirm — the design shows Lisbon. */
+/* The clock shows the time where Kataliya is, not where the visitor is. */
 export const CLOCK = {
-  timeZone: 'Europe/Lisbon',
-  place: 'Lisbon, Portugal',
+  timeZone: 'America/Los_Angeles',
+  place: 'Los Angeles, California',
 }
 
 /* The Currently At card switches between these every 12 seconds.
@@ -104,17 +107,24 @@ export const DISCOVERING = {
   ],
 }
 
-/* World View: the globe turns from place to place; as each comes round to
-   the front its photo fades into the frame. location: [latitude, longitude].
-   photo: an image in public/dashboard/travel/ (until there is one, the
-   frame shows the place's name).
-   TODO: Kataliya's travels — places and photos. These two are from the
-   site's own details (based in LA; the clock's Lisbon) as stand-ins. */
+/* World View: the globe turns from place to place, in this order, and can
+   be dragged round by hand; whichever place faces front, its photo fades
+   into the frame. location: [latitude, longitude]. photo: a square crop in
+   public/dashboard/travel/ (480px; the Los Angeles one is cropped above the
+   house number on the kerb). */
+const T = A + 'travel/'
 export const WORLD = {
   hold: 3500,     // ms resting on each place
   travel: 1600,   // ms turning to the next
   places: [
-    { name: 'Los Angeles', location: [34.05, -118.24], photo: null },
-    { name: 'Lisbon', location: [38.72, -9.14], photo: null },
+    { name: 'Los Angeles', location: [34.05, -118.24], photo: T + 'los-angeles.jpg' },
+    { name: 'San Francisco', location: [37.77, -122.42], photo: T + 'san-francisco.jpg' },
+    { name: 'Madrid', location: [40.42, -3.7], photo: T + 'madrid.jpg' },
+    { name: 'Klosters, Switzerland', location: [46.87, 9.88], photo: T + 'klosters.jpg' },
+    { name: 'Hamburg, Germany', location: [53.55, 9.99], photo: T + 'hamburg.jpg' },
+    { name: 'Seoul, South Korea', location: [37.57, 126.98], photo: T + 'seoul.jpg' },
+    { name: 'Tokyo, Japan', location: [35.68, 139.69], photo: T + 'tokyo.jpg' },
+    { name: 'Bangkok, Thailand', location: [13.76, 100.5], photo: T + 'bangkok.jpg' },
+    { name: 'Jiuzhaigou, China', location: [33.26, 103.92], photo: T + 'jiuzhaigou.jpg' },
   ],
 }

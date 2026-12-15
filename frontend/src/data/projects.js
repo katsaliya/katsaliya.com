@@ -9,23 +9,21 @@
 import { PROJECTS as RING } from '../components/WorkCarousel/ring/projects'
 import { REEL } from './dashboard'
 
-/* The filter chips, in Figma's order. `all` shows everything. */
+/* The filter chips. `all` shows everything. The ids stay short and stable
+   (/content links to 'social'), the labels are what shows. */
 export const FILTERS = [
   { id: 'all', label: 'All' },
-  { id: 'gtm', label: 'Go-to-Market' },
-  { id: 'product', label: 'Product Design' },
-  { id: 'social', label: 'Content' },
+  { id: 'pmm', label: 'Product Marketing' },
+  { id: 'social', label: 'Social & Content' },
+  { id: 'build', label: 'Design & Build' },
 ]
 
-/* Which filters each case study belongs to, by name.
-   TODO: these are best guesses; check each one. */
+/* Which filters each case study belongs to, by name. */
 const TAGS = {
-  'Emporium Thai Market': ['gtm', 'social'],
-  Known: ['gtm', 'social'],
-  'Allied Global Marketing': ['gtm'],
-  BlueCore: ['product'],
-  AIdentity: ['product'],
-  'katsaliya.com': ['product'],
+  Known: ['pmm', 'social'],
+  BlueCore: ['pmm', 'build'],
+  'Emporium Thai Market': ['pmm', 'social', 'build'],
+  'Allied Global Marketing': ['pmm'],   // hidden until its case study is published
 }
 
 export const CASE_STUDIES = RING.map((p) => ({

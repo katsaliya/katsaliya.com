@@ -24,7 +24,7 @@
 // photographic now, so each seam melts between two mid-tone images and the
 // effect is quieter than it was. That is the cost of a ring with no filler
 // in it, and it is the right trade.
-export const PROJECTS = [
+const ALL = [
   {
     /* The real market shot, not the flagged stand-in. The placeholder
        carried a "replace with real art" TODO and there was real art two
@@ -73,5 +73,9 @@ export const PROJECTS = [
   },
 ]
 
+/* Only projects with a case study show, in the ring and in Selected work;
+   the rest (href: null) stay listed above and come back the moment their
+   route is filled in. */
+export const PROJECTS = ALL.filter((p) => p.href)
 
 export const IMAGE_FILES = PROJECTS.map((p) => p.file)

@@ -518,8 +518,11 @@
    to the first; in a row they read as a pair. */
 .cs-stat--row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cs-stat-n, 2), minmax(0, 1fr));
   gap: var(--cs-gap-md);
+}
+@media (max-width: 799px) {
+  .cs-stat--row { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Both lines need the overshoot clearance now, not just the first. The rule
@@ -1612,6 +1615,20 @@
   font-weight: 500;
   line-height: 1.25;
 }
+
+.cs-fork-pitch {
+  display: block;
+  margin-top: 0.3em;
+  font-size: var(--cs-t-small, 0.9em);
+  font-weight: 400;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+
+/* A second labelled block inside a split column (BlueCore's "User and
+   buyer" under its problem). */
+.cs-prose--labelled { margin-top: var(--cs-gap-md); }
+.cs-prose--labelled > .cs-label { display: block; margin-bottom: var(--cs-gap-sm); }
 
 .cs-fork-status {
   font-size: var(--cs-t-micro);

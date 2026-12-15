@@ -184,8 +184,10 @@ export default function ReelCard() {
       <span className="dash-reel-key" style={{ top: fromEnd(454.51, 549), left: 26.51 }}>account:</span>
       <span key={`a${index}`} className="dash-reel-value" style={{ top: fromEnd(454.51, 549) }}>{video.account}</span>
       <span className="dash-reel-rule" aria-hidden="true" style={{ top: fromEnd(494.51, 549) }} />
-      <span className="dash-reel-key" style={{ top: fromEnd(500.51, 549), left: 25.51 }}>impressions:</span>
-      <span key={`i${index}`} className="dash-reel-value" style={{ top: fromEnd(500.51, 549) }}>{video.impressions ?? '—'}</span>
+      {/* The video's own views where known; otherwise the account's total,
+          labelled as such so it doesn't read as this video's reach. */}
+      <span className="dash-reel-key" style={{ top: fromEnd(500.51, 549), left: 25.51 }}>{video.views ? 'views:' : 'account impressions:'}</span>
+      <span key={`i${index}`} className="dash-reel-value" style={{ top: fromEnd(500.51, 549) }}>{video.views ?? video.impressions ?? '—'}</span>
 
       {video.link && (
         <a className="dash-reel-link" href={video.link} target="_blank" rel="noreferrer" aria-label={`Watch on ${video.account}`}>

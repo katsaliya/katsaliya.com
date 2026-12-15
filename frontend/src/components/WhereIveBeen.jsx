@@ -52,12 +52,12 @@ const FONT = "'DM Sans', sans-serif"
    case-insensitive, the deploy target is not, so a lowercase reference
    resolves locally and 404s once live) and 600 permissions where every other
    asset is 644. The third is size — the originals ran to 6.4MB for a frame
-   that renders at 300px, so all are capped at 1400px. */
+   that renders at 300px, so all are capped at 1000px. */
 export const ENTRIES = [
   ,
   {
     org: 'Emporium Thai Market',
-    dates: 'Jul 2026 – Present',
+    dates: 'Jun 2026 – Present',
     role: 'Creative & Growth Lead',
     image: '/images/about/emporium-thai-market.jpg',
   },
@@ -71,7 +71,7 @@ export const ENTRIES = [
   ,
   {
     org: 'Known',
-    dates: 'Jun 2025 – Sep 2025',
+    dates: 'Jun 2025 – Oct 2025',
     role: 'Growth Associate',
     image: '/images/about/known.jpg',
   },

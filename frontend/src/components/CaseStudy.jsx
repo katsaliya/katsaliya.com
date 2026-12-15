@@ -71,9 +71,11 @@ function Magnified({ children, label = 'View', className = '' }) {
    BLOCKS
    ═══════════════════════════════════════════════════════════════════════════ */
 
-function Prose({ items }) {
+function Prose({ items, label }) {
+  /* `label`: a "+ (label)" heading for a second block inside one column. */
   return (
-    <div className="cs-prose">
+    <div className={`cs-prose ${label ? 'cs-prose--labelled' : ''}`}>
+      {label && <Label>{label}</Label>}
       {items.map((p, i) => (
         <p key={i} className="cs-body">{p}</p>
       ))}
@@ -99,19 +101,24 @@ function Statement({ text }) {
    hairline under each — which forced the sentence into a narrow column beside
    a very large number and made the number read as a label for it. Inline, the
    number is the first word of the sentence, which is what it actually is. */
-function Stat({ figure, claim, secondary, row }) {
+function Stat({ figure, claim, secondary, more = [], row }) {
+  /* `more`: further figures after the secondary, for a row of three. */
+  const rest = [secondary, ...more].filter(Boolean)
   return (
-    <div className={`cs-stat ${row && secondary ? 'cs-stat--row' : ''}`}>
+    <div
+      className={`cs-stat ${row && rest.length ? 'cs-stat--row' : ''}`}
+      style={row && rest.length ? { '--cs-stat-n': rest.length + 1 } : undefined}
+    >
       <p className="cs-stat-line">
         <span className="cs-stat-figure">{figure}</span>
         {claim}
       </p>
-      {secondary && (
-        <p className="cs-stat-line">
-          <span className="cs-stat-figure">{secondary.figure}</span>
-          {secondary.claim}
+      {rest.map((s) => (
+        <p key={s.figure} className="cs-stat-line">
+          <span className="cs-stat-figure">{s.figure}</span>
+          {s.claim}
         </p>
-      )}
+      ))}
     </div>
   )
 }
@@ -1190,7 +1197,10 @@ function Decision({ rejected, chosen }) {
             <path d="M7 7 17 17M17 7 7 17" />
           </svg>
         </span>
-        <span className="cs-fork-name">{rejected.title}</span>
+        <span className="cs-fork-name">
+          {rejected.title}
+          {rejected.pitch && <span className="cs-fork-pitch">Pitch: “{rejected.pitch}”</span>}
+        </span>
         <span className="cs-fork-status">{rejected.status}</span>
       </div>
 
@@ -1200,7 +1210,10 @@ function Decision({ rejected, chosen }) {
             <path d="M6 12.5 10.5 17 18 8" />
           </svg>
         </span>
-        <span className="cs-fork-name">{chosen.title}</span>
+        <span className="cs-fork-name">
+          {chosen.title}
+          {chosen.pitch && <span className="cs-fork-pitch">Pitch: “{chosen.pitch}”</span>}
+        </span>
         <span className="cs-fork-status">{chosen.status}</span>
       </div>
     </div>
@@ -1358,7 +1371,7 @@ function Disclosure({ summary, hint, blocks, star, reduceMotion }) {
 
 function Block({ block, reduceMotion }) {
   switch (block.type) {
-    case 'prose':     return <Prose items={block.items} />
+    case 'prose':     return <Prose items={block.items} label={block.label} />
     case 'statement': return <Statement text={block.text} />
     case 'stat':      return <Stat {...block} />
     case 'device':    return <Device {...block} />

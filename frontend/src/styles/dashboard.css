@@ -254,7 +254,7 @@ body.page-dashboard[data-dash-mode='light'] { background: #f3f1ec; }
   top: 184px;
   width: calc(100% - 47px);
   white-space: normal;
-  font-size: 21.5px;    /* the largest that keeps it to 6 lines */
+  font-size: 17.5px;    /* the largest that keeps the notes inside the NOTES box */
   line-height: 1.4;
   letter-spacing: -0.02em;
 }
@@ -624,7 +624,10 @@ body.page-dashboard[data-dash-mode='light'] { background: #f3f1ec; }
   top: 10.8px;
   width: 172.4px;
   height: 172.4px;
+  cursor: grab;
+  touch-action: none;   /* a finger on the globe turns it rather than scrolling the page */
 }
+.dash-world-globe.is-grabbing { cursor: grabbing; }
 /* The photos pinned on the globe: a layer the same size as the globe's
    canvas, each photo at its centre and pushed out onto the sphere by its
    matrix3d (set every frame in WorldView.jsx). No perspective, so they

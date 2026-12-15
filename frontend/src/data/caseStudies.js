@@ -116,6 +116,13 @@ export const BLUECORE = {
                     'Mariners were spending 20–40 minutes by hand filling out required logs after long shifts, eating into rest time.',
                   ],
                 },
+                {
+                  type: 'prose',
+                  label: 'User and buyer',
+                  items: [
+                    'The user is the mariner filling in logs after a long shift. The buyer is the shipping company that administers that documentation. They want different things: time back, and complete records.',
+                  ],
+                },
                 /* The headline number sits in the LEFT column, level with the
                    phone opposite it — problem on one side, proof on the
                    other. Full-width under both, it read as a footer to the
@@ -123,8 +130,8 @@ export const BLUECORE = {
                    it. */
                 {
                   type: 'stat',
-                  figure: '80%',
-                  claim: 'less time on paperwork — the same entry, from up to 40 minutes to under 4.',
+                  figure: 'Under 4',
+                  claim: ' minutes for a log entry in tests with Cal Maritime Academy students. Mariners told us the same entry takes 20–40 minutes by hand.',
                 },
               ],
             },
@@ -292,8 +299,10 @@ export const BLUECORE = {
               title: 'Let the research kill the idea',
               lead: 'Their feedback was direct, and it told us exactly how \u201Cwellbeing\u201D would land with the people we\u2019d built it for. This was never about mental health \u2014 it was about efficiency. Remove the most painful part of someone\u2019s day, and you earn the right to be on their device.',
               decision: {
-                rejected: { title: 'Wellness & monitoring', status: 'Rejected' },
-                chosen: { title: 'Precision & efficiency', status: 'Chosen' },
+                rejected: { title: 'Wellness & monitoring', status: 'Rejected',
+                  pitch: 'AI-Powered Fatigue Risk Detection for Critical Industries' },
+                chosen: { title: 'Precision & efficiency', status: 'Chosen',
+                  pitch: 'BlueCore is a voice-first AI assistant built for maritime crew' },
               },
             },
             {
@@ -377,11 +386,12 @@ export const BLUECORE = {
           wide: true,
           headers: ['Dimension', 'Outcome'],
           rows: [
-            ['Documentation time', '20\u201340 minute manual log entry reduced to under 4 minutes in demo \u2014 80% reduction'],
+            ['Documentation time', 'A log entry took under 4 minutes in tests with Cal Maritime Academy students, against the 20\u201340 minutes mariners reported by hand'],
             ['Repetitive re-entry', 'Vessel, rank, route, date and watch window pre-filled automatically \u2014 zero manual re-entry for known fields'],
             ['Compliance coverage', 'Built around actual federal requirements \u2014 MARPOL 73/78 and USCG CG-4602A \u2014 not generic templates'],
             ['Data privacy', 'Fully on-device \u2014 no cloud, no data leaving the vessel, compliant with government-contracted maritime operations'],
-            ['Recognition & validation', '1st place SF Hacks 2026 \u00B7 1st place SFSU inaugural Student AI Awards \u00B7 selected to present at SUGAR Network Expo at SAP Palo Alto by Deep Blue Foundation and d.School Paris'],
+            // TODO (owner): confirm the wording for the BlackRock x SFSU conference.
+            ['Recognition & validation', '1st place SF Hacks 2026 \u00B7 1st place SFSU inaugural Student AI Awards \u00B7 presented at the SUGAR Network Expo at SAP Palo Alto and at BlackRock x SFSU, an AI conference hosted through SFSU\u2019s College of Business \u00B7 prototype and IP handed to the Deep Blue Foundation'],
           ],
         },
       ],
@@ -403,7 +413,7 @@ export const BLUECORE = {
           items: [
             {
               title: 'On AI as a tool',
-              body: 'AI became the bridge between where my skills were and where the project needed them \u2014 accelerating my growth in Figma, introducing me to real development workflows through Cursor and Claude Code, and giving me the confidence to pick up Framer and GSAP mid-project and actually ship with them. What surprised me most was how much I learned in the process: rather than feeling like a cheat code, it became a crutch to move forward faster.',
+              body: 'AI closed the gap between the skills I had and the ones the project needed. It sped up my Figma work, taught me real development workflows through Cursor and Claude Code, and gave me the confidence to pick up Framer and GSAP mid-project and ship with them. I stayed the one deciding what to change and why.',
             },
             {
               title: 'On research',
@@ -475,27 +485,38 @@ export const KNOWN = {
         {
           type: 'split',
           columns: [
+            /* Four columns wrap two by two: the problem and who it was
+               for, then the insight and what I did about it. */
             {
               label: 'Problem',
               blocks: [
                 {
                   type: 'prose',
                   items: [
-                    'Known needed an audience before it had a product to sell — and started with no followers, no playbook and no accounts set up.',
+                    'Known needed an audience before it had a product to sell. It started with no followers, no playbook and no accounts set up.',
                   ],
                 },
+              ],
+            },
+            {
+              label: 'Who it was for',
+              blocks: [
                 {
-                  /* One block, two figures. `row` sets them side by side —
-                     stacked, the second reads as a footnote to the first;
-                     level, they read as a pair. */
-                  type: 'stat',
-                  row: true,
-                  figure: '5K+',
-                  claim: '\nuser growth over four months',
-                  secondary: {
-                    figure: '3M+',
-                    claim: '\nimpressions across social platforms',
-                  },
+                  type: 'prose',
+                  items: [
+                    'Singles in San Francisco from their mid-20s to early 40s. Two groups: established people too busy to date, and younger people who no longer knew how to meet someone without an app.',
+                  ],
+                },
+              ],
+            },
+            {
+              label: 'The insight',
+              blocks: [
+                {
+                  type: 'prose',
+                  items: [
+                    'Both groups were tired of judging and being judged on looks. A strong opinion about the SF dating scene stopped them scrolling, because they either agreed or wanted to argue. Underneath either reaction was the same want: a dating life that feels natural.',
+                  ],
                 },
               ],
             },
@@ -505,11 +526,25 @@ export const KNOWN = {
                 {
                   type: 'prose',
                   items: [
-                    'I took on the content, strategy and design: found the brand’s voice, tested formats until the numbers moved, built a weekly system the team could sustain — and learned the tools as I needed them.',
+                    'I took on the content, strategy and design. I opened videos with an opinion about dating in SF and showed Known as the answer, tested formats until the numbers moved, and built a weekly system the team could sustain.',
                   ],
                 },
               ],
             },
+          ],
+        },
+        {
+          /* Three figures in a row, under the overview. */
+          type: 'stat',
+          row: true,
+          figure: '5K+',
+          claim: '\nuser growth over four months',
+          secondary: {
+            figure: '3M+',
+            claim: '\nimpressions across social platforms',
+          },
+          more: [
+            { figure: '5,000', claim: '\nevent RSVPs across the summer' },
           ],
         },
       ],
@@ -577,11 +612,10 @@ export const KNOWN = {
                   ],
                 },
                 {
-                  title: 'What we watched',
+                  title: 'Two jobs, two kinds of content',
                   subtitle: 'Attention versus acquisition',
                   points: [
-                    'Signups, RSVPs and follower growth, week to week and event to event',
-                    'Attention and signups came from different content — so each got its own job',
+                    'Attention and signups came from different content, so each got its own job. Opinion-led hooks and collaborations built reach. Event announcements and recaps, cut to create FOMO, drove signups.',
                   ],
                 },
               ],
@@ -628,6 +662,10 @@ export const KNOWN = {
                   ],
                 },
               ],
+            },
+            {
+              title: 'Fix the leak',
+              lead: 'People were stalling in onboarding right before the chatbot, the step that produces matches. We researched, prototyped and tested new questions, question order, voice and follow-ups until people finished it.',
             },
           ],
         },
@@ -712,6 +750,8 @@ export const KNOWN = {
             ['Audience', '10K+ followers across TikTok and Instagram, from zero'],
             ['Users', '5K+ user growth in four months'],
             ['Reach', '3M+ impressions across social platforms'],
+            ['Events', '5,000 RSVPs across the summer, from about 200 at the first event. 1,000+ for one singles-only party, run with Vently'],
+            ['Matches', 'From 30 to 100 a week after the onboarding fix'],
             ['Ownership', 'Led day in my life, founder series and event content; promoted from intern to Growth Associate'],
           ],
         },
@@ -798,11 +838,12 @@ export const EMPORIUM = {
      Kept short on purpose — each section is one or two sentences and the
      photos. Pieces with no photo yet (bag inserts, review cards, the
      colouring page, dish photography, the delivery listings) are left out
-     rather than held open, and so are metrics until there are real ones. */
+     rather than held open. The impact movement carries the real numbers. */
   movements: [
     { id: 'overview', number: '01', script: 'The', sans: 'overview', sections: ['overview'] },
-    { id: 'work',     number: '02', script: 'The', sans: 'work',     sections: ['brand', 'socials', 'photobooth', 'growth'] },
-    { id: 'plan',     number: '03', script: 'The', sans: 'plan',     sections: ['plan'], tone: 'plum' },
+    { id: 'work',     number: '02', script: 'The', sans: 'work',     sections: ['brand', 'socials', 'creators', 'photobooth', 'growth'] },
+    { id: 'impact',   number: '03', script: 'The', sans: 'impact',   sections: ['impact'] },
+    { id: 'plan',     number: '04', script: 'The', sans: 'plan',     sections: ['plan'], tone: 'plum' },
   ],
   sections: [
     {
@@ -813,7 +854,7 @@ export const EMPORIUM = {
         {
           type: 'prose',
           items: [
-            'Emporium Thai has fed LA for 25+ years. Its second restaurant, Emporium Thai Market on Sawtelle, opened in January 2026, and I joined that summer to build its brand, social and growth from the ground up — while the doors were already open.',
+            'Emporium Thai has fed LA for 26 years. Its second restaurant, Emporium Thai Market on Sawtelle, opened in January 2026, and I joined that summer to build its brand, social and growth from the ground up — while the doors were already open.',
           ],
         },
         {
@@ -868,6 +909,20 @@ export const EMPORIUM = {
     },
 
     {
+      id: 'creators',
+      label: 'Creators',
+      title: 'Other people\u2019s audiences, for the price of dinner',
+      blocks: [
+        {
+          type: 'prose',
+          items: [
+            'Our own posts had started to repeat. Local creators could reach people we couldn\u2019t, at almost no cost. I researched creators on Instagram and invited more than 20 over four months, each for one meal.',
+          ],
+        },
+      ],
+    },
+
+    {
       id: 'photobooth',
       label: 'Photobooth',
       title: 'Something guests take home',
@@ -892,7 +947,7 @@ export const EMPORIUM = {
           noIndex: true,
           items: [
             { title: 'The booth', body: 'Built by hand to sit in the dining room.' },
-            { title: 'The app', body: 'Runs the camera, with filters and effects that change with the seasons.' },
+            { title: 'The app', body: 'Runs the camera, with filters and effects that change with the seasons. Designed in Figma and built in SwiftUI with Claude Code.' },
             { title: 'The strip', body: 'Printed on the spot on receipt paper — cheap enough to give away, with a look of its own.' },
           ],
         },
@@ -935,7 +990,7 @@ export const EMPORIUM = {
             },
             {
               title: 'Move regulars to direct',
-              body: 'A Square Online site, and a 10%-off pickup code in every bag — because the apps take a cut of every order.',
+              body: 'A Square Online site for direct orders, because the apps take a cut of every order.',
             },
           ],
         },
@@ -944,6 +999,29 @@ export const EMPORIUM = {
           wide: true,
           items: [{ src: '/images/case-studies/emporium/square-online.jpg', label: 'The Square Online storefront' }],
           ratio: '2000 / 1127',
+        },
+      ],
+    },
+
+    {
+      id: 'impact',
+      label: 'Impact',
+      title: 'For Emporium',
+      blocks: [
+        {
+          type: 'ledger',
+          wide: true,
+          headers: ['Dimension', 'Outcome'],
+          rows: [
+            ['Reach', 'Instagram accounts reached went from 30K to 70.2K in one month'],
+            ['Creators', '20+ local creators over four months, each for the cost of one meal'],
+            ['Followers', '600+ new Instagram followers'],
+            ['Direct ordering', '91 orders since the September launch, peaking at 44 in November'],
+            ['New customers', '86% of direct orders came from first-time customers'],
+            ['Order value', 'Direct orders average about $68, against about $41 on the delivery apps'],
+            // TODO (owner): delivery-app orders nearly doubled after the offer
+            // changes; add a row once the period is confirmed.
+          ],
         },
       ],
     },
@@ -971,7 +1049,7 @@ export const EMPORIUM = {
         },
         {
           type: 'statement',
-          text: 'Year one: lines out the door from Instagram, a presence at LA food events, and one look from the feed to the dining room.',
+          text: 'The goal for year one: lines out the door from Instagram, a presence at LA food events, and one look from the feed to the dining room.',
         },
       ],
     },

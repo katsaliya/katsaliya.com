@@ -39,7 +39,7 @@ function rows(studies, videos) {
 function StudyCard({ p }) {
   const body = (
     <>
-      <img className="proj-card-img" src={p.image} alt="" loading="lazy" />
+      <img className="proj-card-img" src={p.image} alt="" fetchpriority="high" decoding="async" />
       <span className="proj-card-meta">
         <span className="proj-card-name">{p.name}</span>
         <span className="proj-card-type">{p.type} · {p.year}</span>
@@ -71,7 +71,10 @@ function VideoCard({ v }) {
       <video ref={video} className="proj-card-img" src={v.src} poster={v.poster} muted loop playsInline preload="none" />
       <span className="proj-card-meta">
         <span className="proj-card-name">{v.account}</span>
-        {v.impressions && <span className="proj-card-type">{v.impressions} impressions</span>}
+        {/* The video's own views; failing that, the account's total, labelled so. */}
+        {v.views
+          ? <span className="proj-card-type">{v.views} views</span>
+          : v.impressions && <span className="proj-card-type">{v.impressions} account impressions</span>}
       </span>
     </Tag>
   )
