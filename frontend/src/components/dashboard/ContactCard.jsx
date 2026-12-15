@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { CONTACT, EMAIL, LINKEDIN } from '../../data/dashboard'
 import { centred, fromEnd } from './fit'
 
@@ -27,9 +28,7 @@ export default function ContactCard() {
         <a href={`mailto:${EMAIL}`}>Email Me</a>
       </Row>
       <Row top={309.89} bottom label="other:">
-        {CONTACT.resume
-          ? <a href={CONTACT.resume} target="_blank" rel="noreferrer">My Resume</a>
-          : <span>My Resume</span>}
+        <Link to={CONTACT.other.to}>{CONTACT.other.label}</Link>
       </Row>
 
       <a

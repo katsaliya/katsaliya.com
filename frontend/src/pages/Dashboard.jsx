@@ -19,6 +19,7 @@ import Clock from '../components/dashboard/Clock'
 import ModeSwitch from '../components/dashboard/ModeSwitch'
 import { CurrentlyCard, DiscoveringCard, MoodBoard } from '../components/dashboard/SmallCards'
 import WorldView from '../components/dashboard/WorldView'
+import DashFooter from '../components/dashboard/DashFooter'
 import { useMode, useThemedBody } from '../components/dashboard/mode'
 import '../styles/dashboard.css'
 
@@ -46,6 +47,10 @@ const HALF_BOX = { a: [13, 24, 647.275, 797.3], b: [679.66, 24, 742.26, 797] }
 const BOARD_W = 1440
 const BOARD_H = 929
 const CORNER_LEFT = 478.72   // clock + mode switch, against the right edge of half b
+/* Board px taken from the cards' height and given to the footer strip
+   under them, so @katsaliya there can be bigger than Figma's 108px strip
+   allows. Keep in step with .dash-foot's height in dashboard.css. */
+const FOOT_EXTRA = 40
 
 /* ── Filling the window ─────────────────────────────────────────────────────
    On wide screens the board is zoomed as large as fits, then made exactly
@@ -138,7 +143,7 @@ export default function Dashboard() {
   const z = Math.min(vw / BOARD_W, vh / BOARD_H)
   const ex = wide ? vw / z - BOARD_W : 0
   const ey = wide ? vh / z - BOARD_H : 0
-  const L = layout(ex, ey)
+  const L = layout(ex, wide ? ey - FOOT_EXTRA : ey)
 
   return (
     <main className={`dash dash-${mode}`} style={{
@@ -165,6 +170,7 @@ export default function Dashboard() {
           <Slot box={L.slots.discovering}><DiscoveringCard /></Slot>
         </Half>
 
+        <DashFooter />
       </div>
     </main>
   )

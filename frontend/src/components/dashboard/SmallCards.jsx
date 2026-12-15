@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CLIENTS, CURRENTLY, DISCOVERING } from '../../data/dashboard'
+import { CLIENTS, CURRENTLY, DISCOVERING, MOOD } from '../../data/dashboard'
 
 /* ── Currently At ──────────────────────────────────────────────────────── */
 /* Each place's logo, drawn at the card's Figma coordinates. */
@@ -85,12 +85,29 @@ export function ClientsCard() {
   )
 }
 
-/* ── Mood board ────────────────────────────────────────────────────────── */
+/* ── Mood board: one tile at a time, each at its own place in the row ── */
 export function MoodBoard() {
+  const { tiles, hold } = MOOD
+  const [on, setOn] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setOn((i) => (i + 1) % tiles.length), hold)
+    return () => clearInterval(id)
+  }, [tiles.length, hold])
   return (
     <div className="dash-card dash-mood">
       <span className="dash-label" style={{ left: 8.51, top: 10.51 }}>Mood Board:</span>
-      <span className="dash-mood-script">@katsaliya</span>
+      <div className="dash-mood-row">
+        {tiles.map((t, i) => (
+          <img
+            key={t.src}
+            className={`dash-mood-tile${i === on ? ' is-on' : ''}`}
+            src={t.src}
+            alt={i === on ? t.name : ''}
+            aria-hidden={i === on ? undefined : true}
+            decoding="async"
+          />
+        ))}
+      </div>
     </div>
   )
 }

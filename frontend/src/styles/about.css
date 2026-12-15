@@ -83,6 +83,14 @@
 .about-stop-logo img { max-width: 140px; max-height: 60px; object-fit: contain; }
 .dash-dark .about-stop-logo img.is-mono { filter: brightness(0) invert(1); }
 .about-stop-name { font-size: 26px; line-height: 1.1; color: var(--ink); }
+/* Emporium Thai's wordmark: Inter caps in its navy, white at night. */
+.about-stop-name.is-etm {
+  font: 600 21px/1 'Inter', sans-serif;
+  letter-spacing: 0.01em;
+  color: #2b2862;
+  padding-bottom: 4px;
+}
+.dash-dark .about-stop-name.is-etm { color: #fff; }
 .about-stop-dot {
   align-self: center;
   width: 13px;

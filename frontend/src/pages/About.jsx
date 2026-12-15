@@ -83,7 +83,7 @@ export default function About() {
                 <span className="about-stop-logo">
                   {p.logo?.src
                     ? <img className={p.logo.mono ? 'is-mono' : ''} src={p.logo.src} alt={p.org} loading="lazy" />
-                    : <span className="about-stop-name">{p.logo?.text ?? p.org}</span>}
+                    : <span className={`about-stop-name${p.logo?.wordmark ? ` is-${p.logo.wordmark}` : ''}`}>{p.logo?.text ?? p.org}</span>}
                 </span>
                 <span className="about-stop-dot" aria-hidden="true" />
                 <span className="about-stop-text">

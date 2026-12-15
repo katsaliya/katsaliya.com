@@ -370,10 +370,14 @@ body.page-dashboard[data-dash-mode='light'] { background: #f3f1ec; }
    moved up and down like TikTok. */
 .dash-reel-phone {
   position: absolute;
-  left: calc(50% - 94.49px);                    /* centred */
-  top: calc(42.51px + (100% - 549px) / 2);      /* centred in the room above the rows */
-  width: 188px;
-  height: 390px;
+  left: 50%;                                    /* centred */
+  transform: translateX(-50%);
+  top: calc(42.51px + max(0px, (100% - 549px) / 2));   /* centred in the room above the rows */
+  /* Figma's 188 × 390, shrunk to keep a 13px gap above the account row when
+     the card is shorter than Figma's 549 (the footer strip takes 40px of
+     the cards' height, see FOOT_EXTRA in Dashboard.jsx). */
+  height: min(390px, calc(100% - 159px));
+  aspect-ratio: 188 / 390;
   border-radius: 34px;
   background: #0d0d0d;
   box-shadow:
@@ -592,15 +596,6 @@ body.page-dashboard[data-dash-mode='light'] { background: #f3f1ec; }
 }
 
 /* ── Mood board ─────────────────────────────────────────────────────────── */
-.dash-mood-script {
-  left: 8.51px;
-  top: 89.51px;
-  font: 400 96px/0.8 'Kapakana', cursive;
-  letter-spacing: 0;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
 /* ── World view ─────────────────────────────────────────────────────────── */
 .dash-world { border-radius: 15.614px; }
 .dash-world-stage, .dash-currently-stage {
@@ -675,6 +670,29 @@ body.page-dashboard[data-dash-mode='light'] { background: #f3f1ec; }
   background: #fff;
   border-radius: 2.78px;
 }
+/* Mood Board: the five tiles in a row across the middle, spaced as in the
+   reference screenshot (each about 14.5% of the card's width, the gaps and
+   side margins even). Only one shows at a time, switching straight to the
+   next with no fade (MOOD in data/dashboard.js). */
+.dash-mood-row {
+  position: absolute;
+  inset: 0;
+  padding: 0 3.6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dash-mood-tile {
+  width: 14.5%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.3);
+  visibility: hidden;
+}
+.dash-mood-tile.is-on { visibility: visible; }
+.dash-light .dash-mood-tile { box-shadow: 0 8px 18px rgba(60, 40, 30, 0.16), 0 2px 4px rgba(60, 40, 30, 0.1); }
+
 .dash-world-shot {
   position: absolute;
   inset: 0;
@@ -862,6 +880,47 @@ a.dash-app:hover .dash-app-icon, a.dash-app:focus-visible .dash-app-icon { trans
 }
 @keyframes dash-idea-float { 50% { transform: translateY(-6px); } }
 
+/* ── Footer: the strip under the cards ──────────────────────────────────────
+   Board px, like the cards. The nav (App.jsx) floats in the middle of the
+   strip: her first name sits left of it, her surname against the right
+   edge. */
+.dash-foot {
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 0;
+  height: 148px;   /* the whole strip: Figma's 108 + FOOT_EXTRA (Dashboard.jsx) */
+  pointer-events: none;
+}
+.dash-foot > * { pointer-events: auto; }
+.dash-foot-handle {
+  /* Sized so the lettering fills the strip's height: Kapakana's ink runs
+     0.92em from the top of the K to the tail of the y, so 148px is 136px of
+     ink in the 148px strip. Any bigger and the y's tail is cut off. */
+  margin: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  font: 400 148px/1 'Kapakana', cursive;
+  letter-spacing: 0;
+  /* Near the page colour, so the name reads by its lit edges rather than
+     its fill, the way Karen Lou's footer name does. */
+  color: #1d1c1c;
+  filter: url(#dash-foot-emboss);
+  white-space: nowrap;
+}
+/* The dashboard tightens every element to -0.08em (see the resets at the
+   top); splitting the name into two spans brought that back on the words.
+   Kapakana is drawn to join up at its own spacing. */
+.dash-foot-handle > span { letter-spacing: 0; }
+.dash-light .dash-foot-handle {
+  color: #f1eee8;
+  filter: url(#dash-foot-emboss-light) drop-shadow(0.5px 1px 0.6px rgba(70, 55, 45, 0.45)) drop-shadow(0 0 0.4px rgba(70, 55, 45, 0.5));
+}
+.dash-foot-defs { position: absolute; width: 0; height: 0; }
+
 /* ── Bottom nav ─────────────────────────────────────────────────────────── */
 .dash-nav {
   position: absolute;
@@ -966,6 +1025,13 @@ a.dash-app:hover .dash-app-icon, a.dash-app:focus-visible .dash-app-icon { trans
     flex: none;
     zoom: calc((var(--vw) - 16) / var(--w));
   }
+  .dash-foot {
+    position: relative;
+    left: auto; right: auto; bottom: auto;
+    height: auto;
+    padding: 12px 0 0;
+  }
+  .dash-foot-handle { font-size: 54px; height: auto; padding: 0 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

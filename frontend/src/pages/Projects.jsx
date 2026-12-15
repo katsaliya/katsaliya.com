@@ -61,7 +61,7 @@ function VideoCard({ v }) {
   return (
     <Tag
       className="dash-card proj-card proj-video"
-      {...(v.link ? { href: v.link, target: '_blank', rel: 'noreferrer', 'aria-label': `Reel on ${v.account}, opens TikTok` } : { role: 'group', 'aria-label': `Reel on ${v.account}` })}
+      {...(v.link ? { href: v.link, target: '_blank', rel: 'noreferrer', 'aria-label': `Reel on ${v.account}, opens ${/instagram\.com/.test(v.link) ? 'Instagram' : /lnkd\.in|linkedin\.com/.test(v.link) ? 'LinkedIn' : 'TikTok'}` } : { role: 'group', 'aria-label': `Reel on ${v.account}` })}
       tabIndex={v.link ? undefined : 0}
       onMouseEnter={play}
       onMouseLeave={stop}

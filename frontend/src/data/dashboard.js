@@ -23,7 +23,7 @@ export const ID_CARD = {
 }
 
 export const CONTACT = {
-  resume: null, // TODO: link to the résumé PDF
+  other: { label: 'About Me', to: '/about' },   // the "other:" row: her About page
   tiktok: 'https://www.tiktok.com/@katsaliya',
 }
 
@@ -41,22 +41,21 @@ export const CONTACT = {
 const IMPRESSIONS = {
   '@known': '3M+',          // Known's 3M+ across social, from the case study
   '@celesteamadon': '3M+',  // TODO: same Known total — confirm or give this account its own
-  'Emporium Thai': null,    // TODO: Emporium's number
+  'Emporium Thai': '70.2K', // Emporium Thai's account impressions
+  '@katsaliya': '21K+',     // her own TikTok, impressions in the last 30 days (Dec 2026)
 }
 export const REEL = {
   videos: [
     { src: '/video/known-founder-intro.mp4', poster: '/video/known-founder-intro-poster.jpg',
-      account: '@celesteamadon', link: 'https://www.tiktok.com/@celesteamadon' },
+      account: '@celesteamadon', link: 'https://www.instagram.com/share/IMk6nvqI3' },  // the post itself (Instagram)
     { src: '/video/known-first-date-code-ep1.mp4', poster: '/video/known-first-date-code-ep1-poster.jpg',
       account: '@known', link: 'https://www.tiktok.com/@known' },
-    { src: '/video/emporium-mango-sticky-rice.mp4', poster: '/video/emporium-mango-sticky-rice-poster.jpg',
-      account: 'Emporium Thai', link: null },
     { src: '/video/known-summer-series.mp4', poster: '/video/known-summer-series-poster.jpg',
       account: '@known', link: 'https://www.tiktok.com/@known' },
     { src: '/video/emporium-honey-ribs.mp4', poster: '/video/emporium-honey-ribs-poster.jpg',
       account: 'Emporium Thai', link: null },
     { src: '/video/known-1000-singles-recap.mp4', poster: '/video/known-1000-singles-recap-poster.jpg',
-      account: '@known', link: 'https://www.tiktok.com/@known', views: '89.9K' }, // 1000 Singles party recap
+      account: '@known', link: 'https://lnkd.in/p/gDww7dCN', views: '89.9K' }, // 1000 Singles party recap (the green one), on LinkedIn
   ].map((v) => ({ ...v, impressions: IMPRESSIONS[v.account] })),
 }
 
@@ -104,6 +103,20 @@ export const DISCOVERING = {
       alt: "Kataliya's copy of Everything I Know About Love by Dolly Alderton, lying on a white bedsheet",
       caption: 'Reading: Everything I Know About Love, Dolly Alderton',
     },
+  ],
+}
+
+/* Mood Board: the tiles have their places in a row, in this order, left
+   to right, as in the reference screenshot, but only one shows at a time:
+   each appears at its own place, stays `hold` ms, and the next replaces it. */
+export const MOOD = {
+  hold: 1300,
+  tiles: [
+    { src: A + 'tiles/tile-1.jpg', name: 'Burgundy tile' },
+    { src: A + 'tiles/tile-2.jpg', name: 'Pale blue tile' },
+    { src: A + 'tiles/tile-3.jpg', name: 'Blush pink tile' },
+    { src: A + 'tiles/tile-4.jpg', name: 'Indigo tile' },
+    { src: A + 'tiles/tile-5.jpg', name: 'Celadon tile' },
   ],
 }
 
