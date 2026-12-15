@@ -15,6 +15,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useMode, useThemedBody } from '../components/dashboard/mode'
 import WorkCarousel from './WorkCarousel'
+import DeckViewer from '../components/DeckViewer'
 import { CASE_STUDIES, FILTERS, VIDEOS } from '../data/projects'
 import '../styles/dashboard.css'
 import '../styles/projects.css'
@@ -23,7 +24,8 @@ const PAGE_W = 1440
 const NARROW = 900     // below this the grid restacks instead of zooming
 
 /* Case studies three to a row, reels four to a row, alternating, as in
-   Figma (a row of three, then a row of four). */
+   Figma (a row of three, then a row of four). Like a feed grid, a card
+   past the third starts the next row at its usual size. */
 function rows(studies, videos) {
   const chunk = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n))
   const a = chunk(studies, 3)
@@ -44,12 +46,27 @@ function StudyCard({ p }) {
         <span className="proj-card-name">{p.name}</span>
         <span className="proj-card-type">{p.type} · {p.year}</span>
       </span>
-      {!p.href && <span className="proj-card-soon">Coming soon</span>}
+      {!p.href && !p.pdf && <span className="proj-card-soon">Coming soon</span>}
     </>
   )
+  if (p.slides) return <DeckCard p={p}>{body}</DeckCard>
   return p.href
     ? <Link to={p.href} className="dash-card proj-card" aria-label={`${p.name}, ${p.type}, ${p.year}`}>{body}</Link>
     : <div className="dash-card proj-card is-soon" role="group" aria-label={`${p.name}, coming soon`}>{body}</div>
+}
+
+/* A deck: the card pops out into the slides, in place, instead of leaving. */
+function DeckCard({ p, children }) {
+  const [open, setOpen] = useState(false)
+  const card = useRef(null)
+  return (
+    <>
+      <button ref={card} type="button" className="dash-card proj-card" aria-haspopup="dialog" aria-label={`${p.name}, ${p.type}, view the deck`} onClick={() => setOpen(true)}>
+        {children}
+      </button>
+      {open && <DeckViewer deck={p} card={card.current} onClose={() => setOpen(false)} />}
+    </>
+  )
 }
 
 /* A reel: the poster until hovered or focused, then it plays (muted). */
